@@ -2,7 +2,7 @@
 
 Nothing third-party is copied or bundled in 0.1.0: no code, text, assets or rules. The skills compose other skills by name, name the libraries a project may install, and cite the sources below. Each source stays under its own terms; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) gives the credit for each upstream project the skills compose or name, and for WCAG 2.2. The Credits table of [README.md](README.md) lists the same projects with their licences.
 
-Each entry is one top-level bullet, in the format of the `how-to-build-a-skill` standard: the link, the licence or terms, how the source is used, `Cited in:` with the skills or files that use it, and a status that says what was opened. Every GitHub link in the skills, and every package in an install command or code block there, must have an entry here; the CI job `skill-build-standard` checks that for each skill (SBC-11).
+Each entry is one top-level bullet, in the format of the `how-to-build-a-skill` standard: the link, the licence or terms, how the source is used, `Cited in:` with the skills or files that use it, and a status that says what was opened. Every GitHub link in the skills, and every package in an install command or code block there, must have an entry here. CI checks both: the job `skill-build-standard` checks each skill's links and install commands (SBC-11), and `scripts/tests/test_notices.py` checks every package that a code block in the skills imports or requires.
 
 Licences were read on 2026-12-15 at the primary source: the repository's LICENSE file through GitHub's licence API (`gh api repos/<owner>/<repo>/license`), the npm registry (`npm view <package> license`) or PyPI's JSON metadata. Where only the licence identifier was read, the status says so.
 
@@ -56,6 +56,12 @@ Licences were read on 2026-12-15 at the primary source: the repository's LICENSE
 
 ## Libraries the skills name (installed by the user's project, never bundled)
 
+- **React (npm package `react`)**
+  https://github.com/react/react
+  Licence: MIT (npm registry and repository LICENSE agree).
+  Use: the code examples are React components for React 18 and 19; they import hooks from `react`.
+  Cited in: `playful-ui`, `professional-microinteractions`, `website-easter-eggs`, `README.md`.
+  Status: verified 2026-12-15 (`gh api repos/react/react/license`: MIT, LICENSE copyright line "Meta Platforms, Inc. and affiliates"; `npm view react`: MIT, latest version 19.3.1, repository react/react; `npm view react@18.3.1 license`: MIT). The former address facebook/react redirects to react/react: GitHub returns the same repository id for both.
 - **canvas-confetti (npm package `canvas-confetti`)**
   https://github.com/catdad/canvas-confetti
   Licence: ISC (npm registry and repository LICENSE agree).

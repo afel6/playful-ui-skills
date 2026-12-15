@@ -40,6 +40,12 @@ Release 0.1.0 reuses nothing from the projects below: no code, text, assets or r
 - Use in 0.1.0: named as an optional audit only; never installed by these skills. Reused: nothing.
 - Credit: web-design-guidelines by Vercel, https://github.com/vercel-labs/agent-skills.
 
+## React
+
+- Licence: MIT License.
+- Use in 0.1.0: the npm package react is named in the code examples, which import its hooks; not a dependency. Reused: nothing.
+- Credit: React, https://github.com/react/react (Copyright (c) Meta Platforms, Inc. and affiliates).
+
 ## Motion
 
 - Licence: MIT License.

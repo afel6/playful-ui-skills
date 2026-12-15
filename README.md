@@ -140,8 +140,10 @@ node --test scripts/tests/guards.test.mjs
 - `guards.test.mjs`: the guards module under Node's built-in test runner: reduced motion, milestone validation, confetti gating and dismissal, the Lottie loop limit and off-screen pause, and the Konami opt-in.
 - `test_milestone_check.py` and `test_fastapi_example.py`: the milestone checker on shared fixtures, and the FastAPI example run through FastAPI's TestClient, including concurrent first completions that unlock exactly once. FastAPI and HTTPX are test-only dependencies, pinned in `scripts/tests/requirements.txt`.
 - `test_skills_content.py`: the decision tree order in the three front-end skills, the pattern structure, and the snippet rules (transform and opacity only, Motion under `MotionConfig`, confetti with reduced motion disabled).
+- `test_easter_egg_opt_in.py`: every recipe of website-easter-eggs, the Motion recipe included, reads the `EASTER_EGGS_ENABLED` opt-in flag in its code; an import, a comment or a mention in prose does not count.
+- `test_stack_support.py`: each skill that ships React code states React 18 and 19 in its SKILL.md body, and fastapi-milestones states FastAPI 0.162.5 and Python 3.10.
 - `test_routing.py`: positive prompts that should reach each skill and negative prompts (auth, payments, forms, errors, dense data views, sites that did not opt in) that must not reach the playful skills. These tests match description words with a small word-overlap router; they run no model and are not a live trigger check, so a model reading the same descriptions may route a prompt differently.
-- `test_spec_lock.py`, `test_traceability.py` and `test_notices.py`: the verbatim research report, the traceability matrix, and the presence of every credit and licence in this README, SOURCES.md and THIRD_PARTY_NOTICES.md.
+- `test_spec_lock.py`, `test_traceability.py` and `test_notices.py`: the verbatim research report, the traceability matrix, the presence of every credit and licence in this README, SOURCES.md and THIRD_PARTY_NOTICES.md, a SOURCES.md entry for every package a skill's code blocks import, and every test file named in this list and in the changelog.
 
 CI (`.github/workflows/ci.yml`) runs the tests on Windows, Ubuntu and macOS with Python 3.13 and on Ubuntu with Python 3.10; runs the maintainer's `how-to-build-a-skill` checker on each skill on Ubuntu and Windows; and runs `claude plugin validate . --strict`.
 
@@ -161,6 +163,7 @@ Nothing below is copied or bundled; each project stays under its own licence. SO
 | alive-web (Daniel Yerushalmi) | MIT | credited as the origin of the alive-web name | [danielyerushalmi/alive-web](https://github.com/danielyerushalmi/alive-web) |
 | frontend-design (Anthropic) | Apache-2.0 | composed by name for visual direction | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) |
 | web-design-guidelines (Vercel) | MIT, as stated in its repository README | named as an optional audit | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) |
+| React | MIT | the code examples are React components that import its hooks | [react/react](https://github.com/react/react) |
 | Motion | MIT | named for opted-in websites only, through LazyMotion | [motiondivision/motion](https://github.com/motiondivision/motion) |
 | canvas-confetti | ISC | decision tree step 5 | [catdad/canvas-confetti](https://github.com/catdad/canvas-confetti) |
 | @formkit/auto-animate | MIT | decision tree step 3 | [formkit/auto-animate](https://github.com/formkit/auto-animate) |
