@@ -1,0 +1,5 @@
+name: "website-easter-eggs"
+title: "Website easter eggs"
+description: "Adds opt-in easter eggs to a marketing website, landing pages and portfolio sites that opted in, such as a Konami code, a logo secret where a single click still goes home, a friendly browser console greeting for developers, and a seasonal theme with a start and end date (winter, Halloween). Uses Motion only here, through LazyMotion. Use when an opted-in site wants a secret surprise."
+category: "Frontend"
+include_in_prompt: true

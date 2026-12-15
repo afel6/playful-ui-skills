@@ -1,0 +1,5 @@
+name: "professional-microinteractions"
+title: "Professional microinteractions"
+description: "Adds subtle, task-serving feedback to professional UI, such as hover and pressed states on buttons, keyboard focus ring visibility, copy to clipboard confirmation, toggle and saved status, a small Saved check after autosave in an editor, and skeleton loading placeholders instead of a spinner. Timing 100-200 ms with transform and opacity only. Use for responsive clicks and quick confirmation cues."
+category: "Frontend"
+include_in_prompt: true

@@ -98,9 +98,9 @@ Licences were read on 2026-12-15 at the primary source: the repository's LICENSE
 - **FastAPI (PyPI package `fastapi`)**
   https://github.com/fastapi/fastapi
   Licence: MIT (PyPI metadata and repository LICENSE agree).
-  Use: the milestone example and its test; a test-only dependency in `scripts/tests/requirements.txt`.
+  Use: the milestone example and its test; a test-only dependency in `scripts/tests/requirements.txt`, pinned to version 0.162.5, a release that installs on Python 3.10 (CI's lowest Python).
   Cited in: `fastapi-milestones`.
-  Status: verified 2026-12-15 (PyPI JSON: MIT, version 0.168.1; GitHub licence API: MIT).
+  Status: verified 2026-12-15 (PyPI JSON for 0.162.5: licence MIT, Requires-Python >=3.10; PyPI JSON for 0.168.1: Requires-Python >=3.11; GitHub licence API: MIT).
 - **HTTPX (PyPI package `httpx`)**
   https://github.com/encode/httpx
   Licence: BSD-3-Clause (PyPI metadata and repository LICENSE.md agree).
