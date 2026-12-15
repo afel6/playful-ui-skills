@@ -82,17 +82,17 @@ Release 0.1.0 reuses nothing from the projects below: no code, text, assets or r
 - Use in 0.1.0: the PyPI package httpx is a test-only dependency of the milestone example; not distributed. Reused: nothing.
 - Credit: HTTPX by Encode, https://github.com/encode/httpx (Copyright © 2019, Encode OSS Ltd).
 
-## Uvicorn
-
-- Licence: BSD-3-Clause.
-- Use in 0.1.0: the PyPI package uvicorn is named for running the example locally; not distributed. Reused: nothing.
-- Credit: Uvicorn, https://github.com/Kludex/uvicorn (Copyright © 2017-present, Encode OSS Ltd).
-
 ## WCAG 2.2
 
 - Licence: W3C Document License.
 - Use in 0.1.0: success criteria 2.2.2, 2.3.1 and 2.3.3 cited by number and name. Reused: nothing.
 - Credit: Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation, https://www.w3.org/TR/WCAG22/ (Copyright © 2020-2024 World Wide Web Consortium).
+
+## GSAP (excluded)
+
+- Licence: proprietary, the GSAP Standard "No Charge" licence named by the npm registry entry for gsap.
+- Use in 0.1.0: excluded. It is not OSI-approved and not in the decision tree; no skill names it as a step. Reused: nothing.
+- Credit: GSAP, https://www.npmjs.com/package/gsap (listed so that its exclusion is on record).
 
 ## Research report (SPEC_LOCK.md)
 

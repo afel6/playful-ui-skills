@@ -1,6 +1,6 @@
 ---
 name: fastapi-milestones
-description: Signal earned milestones from a FastAPI backend with an optional meta.milestone_unlocked hint in the API response when a user finishes setup. Covers the payload contract, server dedupe of milestone events per user so concurrent requests send it exactly once, an example endpoint and route, and a JSON checker that validates the hint before the client or frontend acts on it.
+description: Signals earned milestones from a FastAPI backend with an optional meta.milestone_unlocked hint in the API response when a user finishes setup. Covers the payload contract, server dedupe of milestone events per user so concurrent requests send it exactly once, an example endpoint and route, and a JSON checker that validates the hint before the client or frontend acts on it.
 license: MIT
 ---
 

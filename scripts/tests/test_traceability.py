@@ -10,8 +10,11 @@ START_LINE = "<!-- matrix:start -->"
 END_LINE = "<!-- matrix:end -->"
 HEADER = ["ID", "Requirement", "Source", "Owner", "File", "Anchor", "Test", "Status", "Note"]
 EXPECTED_IDS = [f"SL-{n:02d}" for n in range(1, 78)] + [f"BR-{n:02d}" for n in range(1, 53)]
+RELEASE_NOTE = "evidence in the 0.1.0 release report"
 STATUSES = {"planned", "done", "deviation", "blocked"}
 OWNERS = {"1", "2", "3", "4", "5"}
+OWNERS_BEFORE_RELEASE = {"1", "2", "3"}
+OWNERS_AFTER_TAG = {"4", "5"}
 SPEC_LOCK_LINES = 677
 DEVIATION_DECISIONS = {"D1", "D2", "D3", "D4", "D5", "D7", "D8", "D9", "D10", "D11", "D12"}
 CELLS = len(HEADER)
@@ -118,8 +121,55 @@ def _done_problems(rid: str, file: str, anchor: str, test: str, root: Path) -> l
             out.append(f"{rid}: [file] missing {file}")
         elif anchor != "pending" and anchor not in target.read_text(encoding="utf-8"):
             out.append(f"{rid}: [anchor] {anchor!r} not found in {file}")
-    if test.startswith("scripts/tests/") and not (root / test.split("::")[0]).is_file():
-        out.append(f"{rid}: [test] missing {test}")
+    return out
+
+
+def _test_ref_problems(rid: str, test: str, root: Path) -> list[str]:
+    """A scripts/tests file must exist and, when the Test names an id, define it."""
+    if not test.startswith("scripts/tests/"):
+        return []
+    path, _, test_id = test.partition("::")
+    target = root / path
+    if not target.is_file():
+        return [f"{rid}: [test] missing {test}"]
+    if not test_id:
+        return []
+    text = target.read_text(encoding="utf-8")
+    if path.endswith(".py"):
+        found = _py_defines(text.splitlines(), test_id)
+    else:
+        found = any(f"{quote}{test_id}{quote}" in text for quote in "\"'`")
+    return [] if found else [f"{rid}: [test] {test_id!r} not found in {path}"]
+
+
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip())
+
+
+def _py_defines(lines: list[str], test_id: str) -> bool:
+    """True when each dotted part is a class or def nested in the block of the part before it."""
+    start, end, depth = 0, len(lines), -1
+    for part in test_id.split("."):
+        head = re.compile(r"^(\s*)(?:class|def)\s+" + re.escape(part) + r"\b")
+        hit = next((i for i in range(start, end) if head.match(lines[i]) and _indent(lines[i]) > depth), None)
+        if hit is None:
+            return False
+        depth, start = _indent(lines[hit]), hit + 1
+        end = next((j for j in range(start, end) if lines[j].strip() and _indent(lines[j]) <= depth), end)
+    return True
+
+
+def planned_problems(rows: list[list[str]]) -> list[str]:
+    """Report planned rows that must be resolved before the release."""
+    out: list[str] = []
+    for row in rows:
+        rid, owner, status, note = row[0], row[3], row[7], row[8]
+        if status != "planned":
+            continue
+        if owner in OWNERS_BEFORE_RELEASE:
+            out.append(f"{rid}: [planned] owner {owner} rows must be done, deviation or blocked")
+        elif owner in OWNERS_AFTER_TAG and RELEASE_NOTE not in note:
+            out.append(f"{rid}: [planned] note must say '{RELEASE_NOTE}'")
     return out
 
 
@@ -140,6 +190,7 @@ def row_problems(rows: list[list[str]], decisions: set[str], root: Path) -> list
             out.append(f"{rid}: [test] must start with 'run: ' or 'scripts/tests/'")
         out += _file_problem(rid, file)
         out += _status_problems(rid, status, note, decisions)
+        out += _test_ref_problems(rid, test, root)
         if status == "done":
             out += _done_problems(rid, file, anchor, test, root)
     return out
@@ -174,7 +225,10 @@ class RealDoc(unittest.TestCase):
         self.assertEqual(row_problems(self.rows, defined_decisions(self.text), ROOT), [])
 
     def test_decisions_defined(self) -> None:
-        self.assertLessEqual({f"D{n}" for n in range(1, 14)}, defined_decisions(self.text))
+        self.assertLessEqual({f"D{n}" for n in range(1, 16)}, defined_decisions(self.text))
+
+    def test_rows_before_the_release_are_resolved(self) -> None:
+        self.assertEqual(planned_problems(self.rows), [])
 
     def test_deviations_named_in_rows(self) -> None:
         named: set[str] = set()
@@ -244,7 +298,10 @@ class DoneRows(unittest.TestCase):
             root = Path(tmp)
             (root / "SPEC.md").write_text("hello anchor text\n", encoding="utf-8")
             (root / "scripts" / "tests").mkdir(parents=True)
-            (root / "scripts" / "tests" / "test_ok.py").write_text("", encoding="utf-8")
+            (root / "scripts" / "tests" / "test_ok.py").write_text(
+                "class A:\n    def test_b(self):\n        pass\n# class Ghost\nclass C:\n    def test_d(self):\n        pass\n", encoding="utf-8")
+            (root / "scripts" / "tests" / "x.test.mjs").write_text('describe("group name", () => {});\n',
+                                                                   encoding="utf-8")
             found = row_problems([row], set(), root)
         if keyword is None:
             self.assertEqual(found, [])
@@ -275,8 +332,45 @@ class DoneRows(unittest.TestCase):
     def test_missing_test_file(self) -> None:
         self.run_in_temp(self.good(Test="scripts/tests/test_gone.py"), "test")
 
+    def test_dotted_id_found(self) -> None:
+        self.run_in_temp(self.good(Test="scripts/tests/test_ok.py::A.test_b"), None)
+
+    def test_method_under_another_class(self) -> None:
+        self.run_in_temp(self.good(Test="scripts/tests/test_ok.py::C.test_d"), None)
+        self.run_in_temp(self.good(Test="scripts/tests/test_ok.py::A.test_d"), "test")
+        self.run_in_temp(self.good(Test="scripts/tests/test_ok.py::C.test_b"), "test")
+
+    def test_missing_method_or_class(self) -> None:
+        self.run_in_temp(self.good(Test="scripts/tests/test_ok.py::A.test_missing"), "test")
+        self.run_in_temp(self.good(Test="scripts/tests/test_ok.py::Missing"), "test")
+
+    def test_name_only_in_a_comment(self) -> None:
+        self.run_in_temp(self.good(Test="scripts/tests/test_ok.py::Ghost"), "test")
+
+    def test_quoted_id_in_other_files(self) -> None:
+        self.run_in_temp(self.good(Test="scripts/tests/x.test.mjs::group name"), None)
+        self.run_in_temp(self.good(Test="scripts/tests/x.test.mjs::other name"), "test")
+
+    def test_planned_row_with_missing_test_file(self) -> None:
+        self.run_in_temp(_row(Test="scripts/tests/test_gone.py"), "test")
+
     def test_external_with_file_test(self) -> None:
         self.run_in_temp(self.good(File="external: x"), "test")
+
+
+class PlannedRules(unittest.TestCase):
+    def test_early_owner_planned(self) -> None:
+        for owner in sorted(OWNERS_BEFORE_RELEASE):
+            found = planned_problems([_row(Owner=owner)])
+            self.assertTrue(any(f"[planned] owner {owner}" in p for p in found), found)
+
+    def test_late_owner_needs_the_note(self) -> None:
+        self.assertEqual(planned_problems([_row(Owner="4", Note=RELEASE_NOTE)]), [])
+        found = planned_problems([_row(Owner="5")])
+        self.assertTrue(any("[planned] note" in p for p in found), found)
+
+    def test_done_row_is_clean(self) -> None:
+        self.assertEqual(planned_problems([_row(Owner="2", Status="done")]), [])
 
 
 class ParseRules(unittest.TestCase):
