@@ -1,0 +1,5 @@
+name: "playful-ui"
+title: "Playful UI"
+description: "Adds earned delight to product UI, such as a friendlier empty state with an illustration, a playful 404, onboarding and first-run tours kept skippable, or a celebration moment with a short confetti burst when a user completes setup or finishes a checklist, a milestone, a 7-day streak or a goal. Picks the lightest library, honours reduced motion and ships tested guards. Use to celebrate wins."
+category: "Frontend"
+include_in_prompt: true

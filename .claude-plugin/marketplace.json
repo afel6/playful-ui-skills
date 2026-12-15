@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "playful-ui-skills",
+  "description": "Playful and professional UI motion skills for Claude Code: professional by default, play opt-in",
+  "owner": {
+    "name": "Abdalraouf Alkabir"
+  },
+  "plugins": [
+    {
+      "name": "playful-ui-skills",
+      "description": "Four thin skills for UI motion and delight: a safe and forbidden zone matrix, a lightest-first library decision tree, tested guards for reduced motion, confetti and Lottie, professional microinteractions kept apart from play, opt-in website easter eggs and a FastAPI milestone contract. Professional by default; play is opt-in.",
+      "source": "./",
+      "category": "design"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests (${{ matrix.os }}, python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.13" }
+          - { os: ubuntu-latest, python: "3.10" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: lts/*
+      - name: Install test dependencies
+        run: python -m pip install -r scripts/tests/requirements.txt
+      - name: Unit and repo checks
+        run: python -I -m unittest discover -s scripts/tests -v
+      - name: Guard self-tests
+        run: node --test scripts/tests/guards.test.mjs
+
+  skill-build-standard:
+    name: skill-build-standard (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: afel6/afel6-ai-engineering-skills
+          ref: 2391ef0bda45b0006d9816a4345c0df97141019a
+          path: sbc-checker
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # Every check runs; a part that cannot run here (the install proof, probes of JavaScript) is reported as
+      # not run, never as passed.
+      - name: Run the checker on every skill
+        shell: bash
+        run: |
+          mv sbc-checker "$RUNNER_TEMP/sbc-checker"
+          failed=0
+          for d in skills/*/; do
+            python -I "$RUNNER_TEMP/sbc-checker/scripts/skill-build-check.py" "${d%/}" --repo . || failed=1
+          done
+          exit $failed
+
+  plugin-validate:
+    name: plugin-validate (claude ${{ matrix.claude }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        claude: ["2.1.345"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Strict plugin and skill validation
+        run: npx -y "@anthropic-ai/claude-code@${{ matrix.claude }}" plugin validate . --strict

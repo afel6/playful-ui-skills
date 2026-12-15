@@ -1,0 +1,12 @@
+{
+  "name": "playful-ui-skills",
+  "version": "0.1.0",
+  "description": "Four thin skills for UI motion and delight: a safe and forbidden zone matrix, a lightest-first library decision tree, tested guards for reduced motion, confetti and Lottie, professional microinteractions kept apart from play, opt-in website easter eggs and a FastAPI milestone contract. Professional by default; play is opt-in.",
+  "author": {
+    "name": "Abdalraouf Alkabir"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/afel6/playful-ui-skills",
+  "homepage": "https://github.com/afel6/playful-ui-skills#readme",
+  "keywords": ["ui", "motion", "animation", "microinteractions", "delight", "accessibility", "reduced-motion", "react", "fastapi", "easter-eggs"]
+}
