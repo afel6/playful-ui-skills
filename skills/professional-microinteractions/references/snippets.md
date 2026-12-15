@@ -58,6 +58,7 @@ const COPY_ERROR = "Copy failed. Select the link and copy it manually.";
 
 export function CopyLink({ url }) {
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const timer = useRef(null);
   const latest = useRef(0);
 
@@ -66,15 +67,16 @@ export function CopyLink({ url }) {
   async function copy() {
     const attempt = ++latest.current;
     clearTimeout(timer.current);
-    let result = "Copied";
+    let copied = true;
     try {
       await navigator.clipboard.writeText(url);
     } catch {
-      result = COPY_ERROR;
+      copied = false; // the alert below tells the user what to do instead
     }
-    if (attempt !== latest.current) return; // a newer click owns the message
-    setMessage(result);
-    timer.current = setTimeout(() => setMessage(""), RESET_MS);
+    if (attempt !== latest.current) return; // a newer click owns the messages
+    setMessage(copied ? "Copied" : "");
+    setError(copied ? "" : COPY_ERROR);
+    if (copied) timer.current = setTimeout(() => setMessage(""), RESET_MS);
   }
 
   return (
@@ -83,26 +85,41 @@ export function CopyLink({ url }) {
         Copy link
       </button>
       <span role="status" aria-live="polite">{message}</span>
+      <span role="alert">{error}</span>
     </>
   );
 }
 ```
 
 - Say "Copied" in text inside a status region; a color change alone is not enough.
-- A rejected write shows the failure message and never claims success.
+- A rejected write clears "Copied" and never claims success: its failure text goes to an alert region, mounted from the start, and stays until the next copy answers.
 - Clear the timer on unmount and before each new copy; a reply from an older click never overwrites a newer one.
 
 ## Toggle saved confirmation
 
 ```jsx
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const SAVED_CLEAR_MS = 2000;
+const SAVE_ERROR = "Setting not saved. Try again.";
 
 export function NotifyToggle({ initial, save }) {
   const [on, setOn] = useState(initial);
   const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
   const latest = useRef(0);
   const saved = useRef(initial); // the last value a save confirmed
   const queue = useRef(Promise.resolve());
+  const timer = useRef(null);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function showResult(ok) {
+    clearTimeout(timer.current); // an older timer never wipes a newer message
+    setStatus(ok ? "Setting saved" : "");
+    setError(ok ? "" : SAVE_ERROR);
+    if (ok) timer.current = setTimeout(() => setStatus(""), SAVED_CLEAR_MS);
+  }
 
   async function flip() {
     const next = !on;
@@ -114,11 +131,12 @@ export function NotifyToggle({ initial, save }) {
     try {
       await run;
       saved.current = next;
-      if (request === latest.current) setStatus("Setting saved");
+      if (request !== latest.current) return; // a newer flip owns the messages now
+      showResult(true);
     } catch {
       if (request !== latest.current) return; // a newer flip owns the switch now
       setOn(saved.current);
-      setStatus("Setting not saved. Try again.");
+      showResult(false);
     }
   }
 
@@ -128,34 +146,40 @@ export function NotifyToggle({ initial, save }) {
         Email notifications
       </button>
       <span role="status" aria-live="polite">{status}</span>
+      <span role="alert">{error}</span>
     </>
   );
 }
 ```
 
-- The switch moves at once; saves run one at a time in click order, and the status text confirms the latest save, or restores the last saved value and says so.
+- The switch moves at once; saves run one at a time in click order, and the latest save is confirmed, or the last saved value is restored and the alert says so.
+- "Setting saved" clears from the status region after 2 s. The failure text goes to an alert region, mounted from the start, and stays until the next save answers, so its next step is not lost. Each result clears the pending timer, and so does unmounting.
 
 ## Autosave status
 
 ```jsx
 export function SaveStatus({ state }) {
   return (
-    <p role="status" aria-live="polite" className="save-status">
-      {state === "saved" && (
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      )}
-      {state === "saving" && "Saving"}
-      {state === "saved" && "Saved"}
-      {state === "error" && "Not saved. Check your connection and edit again to retry."}
-    </p>
+    <>
+      <p role="status" aria-live="polite" className="save-status">
+        {state === "saved" && (
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        )}
+        {state === "saving" && "Saving"}
+        {state === "saved" && "Saved"}
+      </p>
+      <p role="alert" className="save-error">
+        {state === "error" && "Not saved. Check your connection and edit again to retry."}
+      </p>
+    </>
   );
 }
 ```
 
 - The text carries the meaning; the check icon is hidden from assistive technology.
-- Show the error text in place of "Saved", with the next step.
+- On error the status line empties and the alert region below it, mounted from the start, shows the error with the next step.
 
 ## Skeleton placeholders
 
@@ -184,20 +208,21 @@ export function SaveStatus({ state }) {
 ```jsx
 export function ProjectList({ projects, pending }) {
   return (
-    <div aria-busy={pending ? "true" : "false"}>
-      {pending ? (
-        <>
-          <span role="status" className="visually-hidden">Loading projects</span>
+    <>
+      <span role="status" aria-live="polite" className="visually-hidden">{pending ? "Loading projects" : ""}</span>
+      <div aria-busy={pending ? "true" : "false"}>
+        {pending ? (
           <div className="row skeleton" style={{ height: 48 }} aria-hidden="true" />
-        </>
-      ) : (
-        projects.map((p) => <div className="row" key={p.id}>{p.name}</div>)
-      )}
-    </div>
+        ) : (
+          projects.map((p) => <div className="row" key={p.id}>{p.name}</div>)
+        )}
+      </div>
+    </>
   );
 }
 ```
 
+- The status line stays mounted outside the busy list and only its text changes, so screen readers announce the load.
 - The pulse ends after 4.2 s; a wait longer than that shows progress text instead.
 - Match the final layout so nothing jumps when data arrives.
 - Render the skeleton only while the request is pending, with no artificial delay.

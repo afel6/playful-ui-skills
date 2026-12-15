@@ -293,12 +293,95 @@ def lottie_problems(body):
     return found
 
 
+CANVAS_BRANCH = r"""(?:\?|:|&&)\s*\(?\s*(<canvas\b[^>]*\bref=)"""
+LIVE_BRANCH = r"""(?:&&|\?|:)\s*\(?\s*(?:<>\s*)?<\w+[^>]*(?:role=["']status["']|aria-live=)"""
+FAILURE_COPY = re.compile(r"""(?P<q>["'`])(?:(?!(?P=q))[^\n])*?\b(?:failed|not saved|try again)\b(?:(?!(?P=q))[^\n])*(?P=q)""", re.I)
+STATUS_ELEMENT = re.compile(r"""<(\w+)\b[^>]*role=["']status["'][^>]*>""")
+BARE_STATE = re.compile(r"\s*\{(\w+)\}\s*")
+STATUS_TEXT = r"""role=["']status["'][^>]*>\s*\{(\w+)\}"""
+STATUS_CLEAR_MS = 2000
+MIN_CLEARS = 2
+
+
+def canvas_ref_problems(body):
+    return [(line_of(body, m.start(1)), "canvas a ref feeds is rendered conditionally")
+            for m in re.finditer(CANVAS_BRANCH, body)]
+
+
+def live_region_problems(body):
+    return hits(body, LIVE_BRANCH, "live region mounted only when it has text")
+
+
+def clear_delay(body, setter):
+    """Delay in ms of `setTimeout(() => setter(""), X)`, None when there is no such call."""
+    m = re.search(rf"""setTimeout\(\s*\(\)\s*=>\s*{setter}\(\s*(?:""|'')\s*\)\s*,\s*(\w+)\s*\)""", body)
+    if not m:
+        return None
+    named = re.search(rf"const\s+{m.group(1)}\s*=\s*(\d+)\s*;", body)
+    value = m.group(1) if m.group(1).isdigit() else named and named.group(1)
+    return int(value) if value else None
+
+
+def status_clear_problems(body):
+    found = []
+    for m in re.finditer(STATUS_TEXT, body):
+        state = re.search(rf"const\s*\[\s*{m.group(1)}\s*,\s*(\w+)\s*\]\s*=\s*useState\(", body)
+        if not state:
+            continue
+        at, delay = line_of(body, m.start()), clear_delay(body, state.group(1))
+        if delay is None:
+            found.append((at, "status text never clears"))
+        elif delay != STATUS_CLEAR_MS:
+            found.append((at, f"status clears after {delay} ms, not {STATUS_CLEAR_MS}"))
+        if not re.search(r"useEffect\(\s*\(\)\s*=>\s*\(\)\s*=>\s*clearTimeout\(", body):
+            found.append((at, "status timer not cleared on unmount"))
+        if body.count("clearTimeout(") < MIN_CLEARS:
+            found.append((at, "status timer not cleared before a new status"))
+    return found
+
+
+def failure_constants(body):
+    return {m.group(1) for m in re.finditer(rf"const\s+(\w+)\s*=\s*{FAILURE_COPY.pattern}\s*;", body, FAILURE_COPY.flags)}
+
+
+def failure_setter_calls(body, content, names):
+    """Lines of `setX(...)` calls whose argument is failure copy, for the state `{x}` that `content` shows."""
+    bare = BARE_STATE.fullmatch(content)
+    state = bare and re.search(rf"const\s*\[\s*{bare.group(1)}\s*,\s*(\w+)\s*\]\s*=\s*useState\(", body)
+    if not state:
+        return []
+    return [line_of(body, m.start()) for m in re.finditer(rf"\b{state.group(1)}\(([^)\n]*)\)", body)
+            if FAILURE_COPY.search(m.group(1)) or names & set(re.findall(r"\w+", m.group(1)))]
+
+
+def failure_status_problems(body):
+    status = list(STATUS_ELEMENT.finditer(body))
+    failure = FAILURE_COPY.search(body)
+    if not status or not failure:
+        return []
+    found, names = [], failure_constants(body)
+    for m in status:
+        close = body.find(f"</{m.group(1)}>", m.end())
+        content = body[m.end():close if close >= 0 else len(body)]
+        at = line_of(body, m.start())
+        if FAILURE_COPY.search(content):
+            found.append((at, "failure text in a status region"))
+        found += [(n, "failure text in a status region") for n in failure_setter_calls(body, content, names)]
+    if not re.search(r"""role=["']alert["']|aria-describedby=""", body):
+        found.append((line_of(body, failure.start()), "failure text without an alert region"))
+    return found
+
+
 def code_problems(text, where):
     allowed = where.startswith("skills/website-easter-eggs/")
+    professional = where.startswith("skills/professional-microinteractions/")
     problems = []
     for start, lang, body in fenced_blocks(text):
         if lang in CODE_LANGS:
             found = style_problems(body) + motion_problems(body, allowed) + confetti_problems(body) + lottie_problems(body)
+            found += canvas_ref_problems(body) + live_region_problems(body)
+            if professional:
+                found += status_clear_problems(body) + failure_status_problems(body)
             problems += [f"{where}:{start + n}: {message}" for n, message in found]
     return problems
 
@@ -399,6 +482,7 @@ class RealFiles(unittest.TestCase):
 
 PUI = "skills/playful-ui/references/x.md"
 WEE = "skills/website-easter-eggs/references/x.md"
+PMI = "skills/professional-microinteractions/references/x.md"
 MOTION_GOOD = """```jsx
 import { LazyMotion, domAnimation, m, MotionConfig } from "motion/react";
 export const Box = () => (
@@ -409,6 +493,74 @@ export const Box = () => (
   </MotionConfig>
 );
 ```"""
+CLEAR_GOOD = """const RESET_MS = 2000;
+const [message, setMessage] = useState("");
+const timer = useRef(0);
+useEffect(() => () => clearTimeout(timer.current), []);
+const copy = () => {
+  clearTimeout(timer.current);
+  setMessage("Copied");
+  timer.current = setTimeout(() => setMessage(""), RESET_MS);
+};
+<span role="status" aria-live="polite">{message}</span>"""
+LIVE_TERNARY = """{pending ? (
+  <>
+    <span role="status" className="visually-hidden">Loading projects</span>
+    <div className="row skeleton" aria-hidden="true" />
+  </>
+) : (
+  projects.map((p) => <div key={p.id}>{p.name}</div>)
+)}"""
+LIVE_GOOD = """<>
+  <span role="status" aria-live="polite" className="visually-hidden">{pending ? "Loading projects" : ""}</span>
+  <div aria-busy={pending ? "true" : "false"}>
+    {pending ? (
+      <div className="row skeleton" style={{ height: 48 }} aria-hidden="true" />
+    ) : (
+      projects.map((p) => <div className="row" key={p.id}>{p.name}</div>)
+    )}
+  </div>
+</>"""
+FAIL_COPY_BAD = """const COPY_ERROR = "Copy failed. Select the link and copy it manually.";
+const [message, setMessage] = useState("");
+let result = "Copied";
+result = COPY_ERROR;
+setMessage(result);
+<span role="status" aria-live="polite">{message}</span>"""
+FAIL_TOGGLE_BAD = """const [status, setStatus] = useState("");
+const [error, setError] = useState("");
+setStatus("Setting not saved. Try again.");
+<span role="status" aria-live="polite">{status}</span>
+<span role="alert">{error}</span>"""
+FAIL_CONST_BAD = """const SAVE_ERROR = "Setting not saved. Try again.";
+const [status, setStatus] = useState("");
+setStatus(ok ? "Setting saved" : SAVE_ERROR);
+<span role="status">{status}</span>
+<span role="alert"></span>"""
+FAIL_SAVE_BAD = """<p role="status" aria-live="polite">
+  {state === "saving" && "Saving"}
+  {state === "error" && "Not saved. Check your connection and edit again to retry."}
+</p>"""
+FAIL_COPY_GOOD = """const RESET_MS = 2000;
+const COPY_ERROR = "Copy failed. Select the link and copy it manually.";
+const [message, setMessage] = useState("");
+const [error, setError] = useState("");
+const timer = useRef(null);
+useEffect(() => () => clearTimeout(timer.current), []);
+clearTimeout(timer.current);
+setMessage(copied ? "Copied" : "");
+setError(copied ? "" : COPY_ERROR);
+if (copied) timer.current = setTimeout(() => setMessage(""), RESET_MS);
+<span role="status" aria-live="polite">{message}</span>
+<span role="alert">{error}</span>"""
+FAIL_SAVE_GOOD = """<>
+  <p role="status" aria-live="polite">
+    {state === "saved" && "Saved"}
+  </p>
+  <p role="alert">
+    {state === "error" && "Not saved. Check your connection and edit again to retry."}
+  </p>
+</>"""
 TREE_GOOD = """## Library decision tree
 
 1. **Plain CSS** for hover.
@@ -572,6 +724,69 @@ class RuleFixtures(unittest.TestCase):
                                             "skills/professional-microinteractions/SKILL.md",
                                             "skills/website-easter-eggs/SKILL.md"])
         self.assertEqual([len(rows) for _, rows in sorted(REQUIRED.items())], [45, 15, 13, 18])
+
+    def test_canvas_ref_rule(self):
+        """Catches a canvas with a ref mounted only in one branch of a condition, so the next `src` gets a null canvas."""
+        bad = {
+            "ternary": "return failed ? (\n    <img src={a} alt=\"x\" />\n  ) : (\n    <canvas ref={canvasRef} aria-hidden=\"true\" />\n  );",
+            "and": "{!failed && <canvas ref={canvasRef} />}",
+        }
+        for label, body in bad.items():
+            with self.subTest(label):
+                self.assert_problem(code_problems(fence("jsx", body), PUI), "canvas a ref feeds is rendered conditionally")
+        good = '<>\n  <canvas ref={canvasRef} hidden={failed} aria-hidden="true" />\n  {failed && <img src={a} alt="x" />}\n</>'
+        self.assertEqual(code_problems(fence("jsx", good), PUI), [])
+
+    def test_live_region_rule(self):
+        """Catches a status or aria-live element mounted only once it has text, as `{revealed && <span role="status">Hello</span>}` or as a branch of a ternary."""
+        bad = {
+            "status": '{revealed && <span role="status">Hello from the team.</span>}',
+            "aria-live": '{done && (\n  <p aria-live="polite">Saved</p>\n)}',
+            "fragment in ternary": LIVE_TERNARY,
+            "else branch": '{ready ? null : <p role="status">Loading</p>}',
+            "then branch": '{done ? <span aria-live="polite">Saved</span> : null}',
+        }
+        for label, body in bad.items():
+            with self.subTest(label):
+                self.assert_problem(code_problems(fence("jsx", body), WEE), "live region mounted only when it has text")
+        for good in ('<span role="status" aria-live="polite">{revealed ? "Hello from the team." : ""}</span>',
+                     '{failed && <img src={a} alt="x" />}', LIVE_GOOD,
+                     '{error && (\n  <p id="email-error" role="alert">Enter an address.</p>\n)}'):
+            self.assertEqual(code_problems(fence("jsx", good), WEE), [])
+
+    def test_status_clear_rule(self):
+        """Catches status text that never clears after about 2 s, a delay of 200 ms, or a timer not cleared on unmount or before a new status."""
+        old = ('const [status, setStatus] = useState("");\n'
+               'const save = () => setStatus("Setting saved");\n'
+               '<span role="status" aria-live="polite">{status}</span>')
+        bad = {
+            "never clears": (old, "never clears"),
+            "200 ms": (CLEAR_GOOD.replace("2000", "200"), "not 2000"),
+            "unmount": (CLEAR_GOOD.replace("useEffect(() => () => clearTimeout(timer.current), []);\n", ""), "on unmount"),
+            "before new": (CLEAR_GOOD.replace("clearTimeout(timer.current);\n", ""), "before a new status"),
+        }
+        for label, (body, word) in bad.items():
+            with self.subTest(label):
+                self.assert_problem(code_problems(fence("jsx", body), PMI), word)
+        self.assertEqual(code_problems(fence("jsx", CLEAR_GOOD), PMI), [])
+        self.assertEqual(code_problems(fence("jsx", CLEAR_GOOD), PUI), [])
+        self.assertEqual(code_problems(fence("jsx", old), WEE), [])
+
+    def test_failure_status_rule(self):
+        """Catches failure copy ("failed", "not saved", "try again") sent to a role="status" element, or in a block that has a status region but no role="alert" or aria-describedby."""
+        bad = {
+            "no alert": (FAIL_COPY_BAD, ["without an alert region"]),
+            "setter literal": (FAIL_TOGGLE_BAD, ["in a status region"]),
+            "setter constant": (FAIL_CONST_BAD, ["in a status region"]),
+            "inside element": (FAIL_SAVE_BAD, ["in a status region", "without an alert region"]),
+        }
+        for label, (body, words) in bad.items():
+            with self.subTest(label):
+                for word in words:
+                    self.assert_problem(code_problems(fence("jsx", body), PMI), word)
+        for good in (FAIL_COPY_GOOD, FAIL_SAVE_GOOD):
+            self.assertEqual(code_problems(fence("jsx", good), PMI), [])
+        self.assertEqual(code_problems(fence("jsx", FAIL_SAVE_BAD), WEE), [])
 
 
 if __name__ == "__main__":

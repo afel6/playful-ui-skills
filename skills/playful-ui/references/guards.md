@@ -139,7 +139,7 @@ export function LottieHero({ src, fallbackSrc, fallbackAlt }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    setFailed(false); // a new src gets a canvas again
+    setFailed(false); // a new src shows the canvas again; it stays mounted, so the ref below is never null
     let cancelled = false;
     let player;
     let controller;
@@ -162,7 +162,7 @@ export function LottieHero({ src, fallbackSrc, fallbackAlt }) {
       })
       .catch((error) => {
         // The module or the player failed to start: show the still image and report the error.
-        setFailed(true);
+        if (!cancelled) setFailed(true);
         reportError(error);
       });
     return () => {
@@ -172,15 +172,16 @@ export function LottieHero({ src, fallbackSrc, fallbackAlt }) {
     };
   }, [src]);
 
-  return failed ? (
-    <img src={fallbackSrc} alt={fallbackAlt} />
-  ) : (
-    <canvas ref={canvasRef} aria-hidden="true" />
+  return (
+    <>
+      <canvas ref={canvasRef} hidden={failed} aria-hidden="true" />
+      {failed && <img src={fallbackSrc} alt={fallbackAlt} />}
+    </>
   );
 }
 ```
 
-The fallback swaps in a static image that carries its own alt text; the animation is decoration and is hidden from assistive technology.
+The fallback hides the canvas and shows a static image that carries its own alt text; the canvas stays mounted, so the player for the next `src` always gets it. The animation is decoration and is hidden from assistive technology.
 
 ## createKonamiListener
 

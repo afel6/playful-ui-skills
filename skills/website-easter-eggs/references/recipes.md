@@ -94,7 +94,7 @@ export function LogoLink({ Link }) {
       <Link href="/" onClick={onClick}>
         <img src="/logo.svg" alt="Acme home" />
       </Link>
-      {revealed && <span role="status">Hello from the team.</span>}
+      <span role="status" aria-live="polite">{revealed ? "Hello from the team." : ""}</span>
     </span>
   );
 }
@@ -102,7 +102,7 @@ export function LogoLink({ Link }) {
 
 - Pass the router's own link as `Link`: it keeps the page, so the count survives, and a single click still goes home (no preventDefault).
 - The rapid-click count is separate; spam settles through the cool-down.
-- Keyboard and screen-reader users get the normal link, and the reveal is text.
+- Keyboard and screen-reader users get the normal link, and the reveal is text. The live region is mounted empty and only its text changes, so screen readers announce the reveal.
 - On a site without client-side routing every click loads a new document and the count starts over, so put the secret on a mark that is not the home link (for example the footer logo as a button that reveals credits) or skip it.
 
 ## Console greeting
@@ -162,10 +162,12 @@ Motion is used only by this skill. Its own agent skill may be named for its docs
 
 ```jsx
 import { LazyMotion, MotionConfig, m } from "motion/react";
+import { EASTER_EGGS_ENABLED } from "./easter-eggs-flag.js";
 
 const loadFeatures = () => import("./motion-features.js").then((mod) => mod.default);
 
 export function App({ children }) {
+  if (!EASTER_EGGS_ENABLED) return children;
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadFeatures} strict>
@@ -176,6 +178,7 @@ export function App({ children }) {
 }
 
 export function RevealCard({ children }) {
+  if (!EASTER_EGGS_ENABLED) return <div>{children}</div>;
   return (
     <m.div
       initial={{ opacity: 0, y: 8 }}
@@ -188,5 +191,6 @@ export function RevealCard({ children }) {
 }
 ```
 
+- With the flag off, `App` returns its children as they are and `RevealCard` a plain `div` (an `m.div` outside `LazyMotion` would keep its `initial` styles and stay hidden), so the features file is never fetched; only the `m`, `LazyMotion` and `MotionConfig` code of the static import stays in the bundle.
 - Use the `m` component with lazy features, never the full `motion` component.
 - Animate opacity, x, y and scale only.

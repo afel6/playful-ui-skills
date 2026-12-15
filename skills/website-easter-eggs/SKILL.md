@@ -10,6 +10,8 @@ Hidden rewards for visitors who go looking, on websites whose owners asked for t
 
 It is also the only skill in this plugin that may add Motion, and only on an opted-in website.
 
+The React recipes are written for React 18 and 19; the opt-in flag, the console greeting and the seasonal gate are plain JavaScript.
+
 ## When to use
 
 - A marketing website, landing page, portfolio or campaign site whose owner explicitly opted in.
