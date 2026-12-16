@@ -41,7 +41,7 @@ Use confetti only for a server-signaled, earned milestone, never for a routine s
 - Pass the library's reduced-motion option and skip the effect entirely when reduced motion is enabled.
 - Rate-limit bursts and cap them per session; a practical starting point is one burst per milestone, at least 30 seconds between bursts and no more than three per session.
 - Let Escape dismiss the effect without preventing its normal action or stopping event propagation.
-- Stop the burst within 3 seconds; never let it run for 5 seconds or longer.
+- End the burst within 3 seconds; never let it run for 5 seconds or longer.
 - Ensure the canvas never intercepts clicks and clear it when the effect ends.
 
 ## Decorative vector animation
@@ -49,13 +49,13 @@ Use confetti only for a server-signaled, earned milestone, never for a routine s
 If a Lottie animation is necessary, prefer a lightweight player and self-host its runtime assets. Keep the animation decorative and hidden from assistive technology when its meaning is already conveyed in text.
 
 - Use a static image or frame when reduced motion is enabled.
-- Pause when the animation is off-screen and stop after at most three loops.
+- Pause when the animation is off-screen and end after at most three loops.
 - Provide a useful still-image fallback if loading fails; report unexpected errors through the app's normal error handling.
 - Avoid the full lottie-web build under a strict CSP; use a compatible player and verify the asset contains no expressions.
 
 ## Keyboard easter eggs
 
-Only register a listener when the website owner explicitly opted in. Ignore key events originating in inputs, textareas, selects or editable content; ignore modifier chords, repeats and composition. Never call `preventDefault` or stop propagation. Announce an unlock in text, keep the default action intact, and offer Escape or a visible close control if the effect covers content.
+Only register a listener when the website owner explicitly opted in. Ignore key events originating in inputs, textareas, selects or editable content; ignore modifier chords, repeats and composition. Never cancel the browser's default action or block event propagation. Announce an unlock in text, keep the default action intact, and offer Escape or a visible close control if the effect covers content.
 
 ## List animation
 
@@ -98,5 +98,5 @@ A swipe must never be the only way to dismiss something: provide a visible, keyb
 
 - Play is opt-in and earned; authentication, payment, billing, forms, errors, destructive actions and dense data views remain sober.
 - Every effect has a still or reduced-motion path and is paired with visible or announced text.
-- No flashing above three times per second, no motion that blocks controls, and no animation that runs beyond 5 seconds without a pause, stop or hide control.
+- No flashing above three times per second, no motion that blocks controls, and no animation that runs beyond 5 seconds without a pause, end or hide control.
 - Animate transform and opacity only; avoid `transition: all` and layout-property animation.

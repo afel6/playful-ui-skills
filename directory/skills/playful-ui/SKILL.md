@@ -34,7 +34,7 @@ Professional by default: an interface ships with plain, task-serving feedback, a
 | Visual direction for the surface | frontend-design |
 | Motion craft (easing, choreography, gestures) | emil:animate, emil:choreograph, emil:gestures |
 | A page that feels alive without play | section-team:alive-web |
-| An optional second audit | web-design-guidelines, if installed |
+| An optional second audit | web-design-guidelines, if available |
 
 This skill adds only what those lack: where play may go, how much, which library, and the guardrails that keep it accessible.
 
@@ -66,7 +66,7 @@ This skill adds only what those lack: where play may go, how much, which library
 
 Start at step 1. Each step up adds weight, so it needs a reason the step below cannot meet; write that reason down in the change.
 
-For any library in this tree, use a dependency already present in the project or, with the user's approval, add a pinned, reviewed version through the project's normal package manager.
+For any library in this tree, use a dependency already present in the project or, with the user's approval, bring in a pinned, reviewed version through the project's established dependency process.
 
 1. **Plain CSS**: Start here. Transitions and keyframes on transform and opacity, `@starting-style` for entry, and `@media (prefers-reduced-motion: reduce)` for the calm path. The zero-bundle baseline for hover, press, reveals and small state changes.
 2. **View Transitions API**: Step up when a route or a whole view swaps and the user should see what moved (a cross-fade or a shared element). Zero bundle. Feature-check `document.startViewTransition` and fall back to the instant swap; skip it under reduced motion.
@@ -77,7 +77,7 @@ For any library in this tree, use a dependency already present in the project or
 
 ## Pattern catalogue
 
-Detail, sketches, accessibility and performance notes for each: references/patterns.md.
+Detail, sketches, accessibility and performance notes for each are in the Pattern catalogue reference.
 
 | Pattern | Owner |
 | --- | --- |
@@ -92,12 +92,12 @@ Detail, sketches, accessibility and performance notes for each: references/patte
 
 ## Guardrails
 
-The manual implementation checklist and examples are in [references/guards.md](references/guards.md). Apply the relevant checks in the app rather than assuming a helper is provided.
+The manual implementation checklist and examples are in the Guards reference. Apply the relevant checks in the app rather than assuming a helper is provided.
 
 - Read the user's reduced-motion preference and honor changes while the page is open.
 - Validate the milestone fields and types exactly; check that it is earned, not already seen, and allowed by the user's motion preference before celebrating.
-- Keep confetti to one short, non-blocking burst per milestone; rate-limit it, cap it per session, support Escape dismissal, and stop before 5 s.
-- Pause decorative animation when it leaves view, stop after at most three loops, show a still frame for reduced motion, and show a useful still-image fallback on load failure.
+- Keep confetti to one short, non-blocking burst per milestone; rate-limit it, cap it per session, support Escape dismissal, and end it before 5 s.
+- Pause decorative animation when it leaves view, end after at most three loops, show a still frame for reduced motion, and show a useful still-image fallback on load failure.
 - Register keyboard easter eggs only after explicit website opt-in; ignore typing, modifiers and repeats, and never cancel a default action.
 
 ## Milestones from the server
@@ -118,7 +118,7 @@ Pass every check before calling a task under this skill finished.
 
 1. **Zone and trust check**: no bounce, magnetic pull, particle burst or joke copy in data tables, error banners, destructive confirmations, auth, payments or forms.
 2. **Reduced-motion check**: `<MotionConfig reducedMotion="user">` wraps any Motion components; canvas-confetti gets `disableForReducedMotion: true`; CSS `@media (prefers-reduced-motion: reduce)` or @formkit/auto-animate turns movement into opacity fades or instant updates; Lottie freezes on a static frame.
-3. **Flash and autoplay check**: nothing flashes more than three times a second, and no automatic motion runs past 5 s without pause, stop or hide.
+3. **Flash and autoplay check**: nothing flashes more than three times a second, and no automatic motion runs past 5 s without pause, ending or hiding.
 4. **Performance and bundle check**: only transform and opacity animate; defer celebration-library loading until needed; lottie_light only where expressions are absent; INP stays at or below 200 ms.
 5. **Keyboard and screen-reader check**: key listeners ignore input, textarea, select and contenteditable targets; a logo keeps its single-click trip home; close buttons stay reachable; every animated outcome has text or an ARIA label.
-6. **Audit and visual check**: run the impeccable /audit or web-design-guidelines if installed, then look at the rendered states at desktop and mobile widths.
+6. **Audit and visual check**: run the impeccable /audit or web-design-guidelines if available, then look at the rendered states at desktop and mobile widths.

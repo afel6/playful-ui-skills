@@ -58,7 +58,7 @@ Render the result as text or through a mounted `aria-live="polite"` region. Keep
 
 ## Logo secret
 
-Preserve the expected single-click home navigation. Count only rapid clicks for the secret and stop counting during a cool-down:
+Preserve the expected single-click home navigation. Count only rapid clicks for the secret and cease counting during a cool-down:
 
 ```jsx
 import { useRef, useState } from "react";
@@ -117,7 +117,7 @@ Supply valid `Date` values and an app-owned theme function. The theme must never
 
 ## Motion on an opted-in site
 
-Motion is appropriate only when the website opted in and CSS cannot meet the need. Use `m` with the lightweight animation features under `<MotionConfig reducedMotion="user">`. Use a dependency already present in the project, or add a pinned, reviewed version through the project's normal package manager with the user's approval:
+Motion is appropriate only when the website opted in and CSS cannot meet the need. Use `m` with the lightweight animation features under `<MotionConfig reducedMotion="user">`. Use a dependency already present in the project, or bring in a pinned, reviewed version through the project's established dependency process with the user's approval:
 
 ```jsx
 import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";

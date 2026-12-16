@@ -2,17 +2,17 @@
 
 ## Contents
 
-- [Press and hover feedback](#press-and-hover-feedback)
-- [Visible focus ring](#visible-focus-ring)
-- [Copy to clipboard confirmation](#copy-to-clipboard-confirmation)
-- [Toggle saved confirmation](#toggle-saved-confirmation)
-- [Autosave status](#autosave-status)
-- [Skeleton placeholders](#skeleton-placeholders)
-- [Error cue](#error-cue)
-- [Toast notification](#toast-notification)
-- [Haptic tap](#haptic-tap)
-- [Reduced-motion block](#reduced-motion-block)
-- [Dashboards and dense tables](#dashboards-and-dense-tables)
+- Press and hover feedback
+- Visible focus ring
+- Copy to clipboard confirmation
+- Toggle saved confirmation
+- Autosave status
+- Skeleton placeholders
+- Error cue
+- Toast message
+- Haptic tap
+- Reduced-motion block
+- Dashboards and dense tables
 
 Every snippet here serves a task: it confirms an action, shows state or points at a mistake. None celebrates and none jokes. Pair it with the guidance in playful-ui-skills:professional-microinteractions.
 
@@ -262,7 +262,7 @@ export function EmailField({ error }) {
 - Shake for about 300 ms at most, horizontally, on the field group only.
 - Always show recovery copy that says what to fix; the text is the cue, the motion is optional.
 
-## Toast notification
+## Toast message
 
 Confirms a finished action whose result is not on screen ("Report exported"). One toast at a time: a newer one replaces the older one. The `role="status"` region stays mounted so each message is announced; the toast leaves after 5 s and always has a Dismiss button.
 
@@ -336,7 +336,7 @@ A 10 ms vibration that confirms a tap, behind a user setting that is off by defa
 ```js
 const TAP_MS = 10;
 
-// Call it from a click or tap handler, and only when the user turned haptics on in settings.
+// Call it from a click or tap handler, and only when the user turned haptics on.
 export function hapticTap({ enabled, nav = globalThis.navigator }) {
   if (!enabled || typeof nav?.vibrate !== "function") return false;
   return nav.vibrate(TAP_MS);
