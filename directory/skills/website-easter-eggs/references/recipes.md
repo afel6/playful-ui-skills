@@ -48,8 +48,8 @@ export function useKonami(onUnlock, optedIn) {
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    addEventListener("keydown", onKeyDown);
+    return () => removeEventListener("keydown", onKeyDown);
   }, [onUnlock, optedIn]);
 }
 ```
