@@ -57,7 +57,7 @@ Implement the listener using the manual checks in playful-ui-skills:playful-ui a
 
 - Every theme has a start date and an end date, both required; outside that window the code path is inert.
 - The date check is a safety net, not the cleanup: remove the theme from the code after the season ends.
-- Loaded with a dynamic import only while in season; it never slows the first load, never covers or hides controls, and never replaces the logo's home link.
+- Loaded only while in season through the project's established lazy-loading mechanism; it never slows the first load, never covers or hides controls, and never replaces the logo's home link.
 - Reduced motion gets a still variant (colour, illustration) with no falling or drifting particles.
 
 ## Motion, on opted-in websites only
@@ -67,7 +67,7 @@ The library decision tree lives in playful-ui-skills:playful-ui; Motion is its s
 - Use `m` components inside `LazyMotion`, with the animation features loaded lazily, never the full `motion` component.
 - Wrap the tree in `<MotionConfig reducedMotion="user">`: Motion ignores the OS setting unless told to (research report L303).
 - Animate opacity and transform values (x, y, scale, rotate) only.
-- If Motion is already an approved dependency in the site, follow its official API documentation for details; do not load remote executable scripts at runtime.
+- Use a dependency already present in the project, or add a pinned, reviewed version through the project's normal package manager with the user's approval. Follow its official API documentation.
 
 ## Recipes
 

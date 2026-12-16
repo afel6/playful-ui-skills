@@ -60,18 +60,20 @@ This skill adds only what those lack: where play may go, how much, which library
 - Per screen: one hero motion, two or three supporting transitions, and any number of fast control responses (research report L460).
 - Animate transform and opacity only. Never width, height, top, left or margin, and never `transition: all`.
 - A 60 fps frame leaves about 16.7 ms of work (research report L456); interactions keep INP at or below 200 ms (research report L457).
-- Heavy celebration modules load with a dynamic import() when they fire, never in the first bundle.
+- Defer loading heavy celebration modules until the moment they fire, using the project's established lazy-loading mechanism.
 
 ## Library decision tree
 
 Start at step 1. Each step up adds weight, so it needs a reason the step below cannot meet; write that reason down in the change.
+
+For any library in this tree, use a dependency already present in the project or, with the user's approval, add a pinned, reviewed version through the project's normal package manager.
 
 1. **Plain CSS**: Start here. Transitions and keyframes on transform and opacity, `@starting-style` for entry, and `@media (prefers-reduced-motion: reduce)` for the calm path. The zero-bundle baseline for hover, press, reveals and small state changes.
 2. **View Transitions API**: Step up when a route or a whole view swaps and the user should see what moved (a cross-fade or a shared element). Zero bundle. Feature-check `document.startViewTransition` and fall back to the instant swap; skip it under reduced motion.
 3. **@formkit/auto-animate**: Step up when list children are added, removed or reordered and CSS cannot animate the exit. One hook on the parent; it turns itself off when the user asks for reduced motion.
 4. **Motion (LazyMotion + m, opted-in websites only)**: Step up when an opted-in website needs unmount exits, interruptible springs, gestures or a timeline that CSS cannot express. Only through playful-ui-skills:website-easter-eggs, always `m` inside LazyMotion under `<MotionConfig reducedMotion="user">` (about 4.6-5 kB against about 33-34 kB for the full component, research report L295).
 5. **canvas-confetti**: Step up when an earned milestone deserves a particle burst. Load the library only when the moment fires, pass `disableForReducedMotion: true`, rate-limit it, cap it per session, support Escape dismissal, and end it before 5 s.
-6. **dotLottie**: Step up when a bespoke vector illustration of more than 2 s (onboarding, an empty state) cannot be drawn in CSS or SVG. Use @lottiefiles/dotlottie-web (or @lottiefiles/dotlottie-react) only when needed, with its wasm self-hosted and preloaded. Pause it off-screen, cap it at three loops and provide a still fallback. Never the full lottie-web build: it runs expressions through `eval`, which a strict CSP blocks; lottie_light only where the file has no expressions.
+6. **dotLottie**: Step up when a bespoke vector illustration of more than 2 s (onboarding, an empty state) cannot be drawn in CSS or SVG. Use @lottiefiles/dotlottie-web (or @lottiefiles/dotlottie-react) only when needed, with its wasm self-hosted and preloaded. Pause it off-screen, cap it at three loops and provide a still fallback. Avoid the full lottie-web build under a strict CSP; use lottie_light only where the file has no expressions.
 
 ## Pattern catalogue
 
@@ -117,6 +119,6 @@ Pass every check before calling a task under this skill finished.
 1. **Zone and trust check**: no bounce, magnetic pull, particle burst or joke copy in data tables, error banners, destructive confirmations, auth, payments or forms.
 2. **Reduced-motion check**: `<MotionConfig reducedMotion="user">` wraps any Motion components; canvas-confetti gets `disableForReducedMotion: true`; CSS `@media (prefers-reduced-motion: reduce)` or @formkit/auto-animate turns movement into opacity fades or instant updates; Lottie freezes on a static frame.
 3. **Flash and autoplay check**: nothing flashes more than three times a second, and no automatic motion runs past 5 s without pause, stop or hide.
-4. **Performance and bundle check**: only transform and opacity animate; celebration libraries load by dynamic import(); lottie_light only where expressions are absent; INP stays at or below 200 ms.
+4. **Performance and bundle check**: only transform and opacity animate; defer celebration-library loading until needed; lottie_light only where expressions are absent; INP stays at or below 200 ms.
 5. **Keyboard and screen-reader check**: key listeners ignore input, textarea, select and contenteditable targets; a logo keeps its single-click trip home; close buttons stay reachable; every animated outcome has text or an ARIA label.
 6. **Audit and visual check**: run the impeccable /audit or web-design-guidelines if installed, then look at the rendered states at desktop and mobile widths.

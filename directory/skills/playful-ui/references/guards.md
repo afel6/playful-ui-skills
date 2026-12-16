@@ -51,7 +51,7 @@ If a Lottie animation is necessary, prefer a lightweight player and self-host it
 - Use a static image or frame when reduced motion is enabled.
 - Pause when the animation is off-screen and stop after at most three loops.
 - Provide a useful still-image fallback if loading fails; report unexpected errors through the app's normal error handling.
-- Never use the full lottie-web build where expressions may invoke `eval`; use a strict CSP-compatible build and verify the asset contains no expressions.
+- Avoid the full lottie-web build under a strict CSP; use a compatible player and verify the asset contains no expressions.
 
 ## Keyboard easter eggs
 
