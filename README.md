@@ -17,6 +17,12 @@ Author: Abdalraouf Alkabir. Licence: MIT. Repository: [afel6/playful-ui-skills](
 - No GSAP, no full lottie-web build (it runs `eval`, which a strict Content Security Policy blocks) and no `npx motion-ai` install, which would run code that has not been read.
 - No video-rendering skills: video is out of scope for this plugin.
 
+## Known gaps
+
+- The library recipes (Motion, canvas-confetti, Lottie, AutoAnimate) are copy-paste guidance. This repo pins none of these libraries and CI never runs a recipe against the real library; the tests run the guards module under Node and the Python milestone checker.
+- No browser or visual tests: reduced motion, dismissal and timing are tested as logic, not rendered in a browser.
+- Not covered yet: scroll-driven animation, toasts and notifications, haptics, and Vue, Svelte or React Native. Page transitions, layout (FLIP) animation and drag or swipe gestures get only brief mentions.
+
 ## Safe and forbidden zones
 
 | Zone | Play |
