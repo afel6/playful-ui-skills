@@ -93,3 +93,16 @@ jobs:
           node-version: "22"
       - name: Strict plugin and skill validation
         run: npx -y "@anthropic-ai/claude-code@${{ matrix.claude }}" plugin validate . --strict
+
+  validate-directory:
+    name: validate-directory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install pinned Claude CLI
+        run: npm install -g @anthropic-ai/claude-code@2.1.345
+      - name: Strict directory plugin validation
+        run: claude plugin validate ./directory --strict
