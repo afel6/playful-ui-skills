@@ -27,7 +27,7 @@ Performance
 - Animate transform and opacity only. Never animate width, height, top, left or margin, and never write `transition: all` (research report, L455).
 - At 60 fps a frame lasts about 16.7 ms, so every effect must finish its per-frame work inside that (research report, L456).
 - Keep Interaction to Next Paint (INP) at or below 200 ms (research report, L457).
-- Heavy celebration modules (canvas-confetti, @lottiefiles/dotlottie-web) load through dynamic `import()` only when the moment is triggered (research report, L459). Prefer the dotLottie runtime; the full lottie-web build is avoided, and lottie_light is the fallback where the file uses no expressions.
+- Defer heavy celebration modules (canvas-confetti, @lottiefiles/dotlottie-web) until the moment is triggered, using the project's established lazy-loading mechanism (research report, L459). Prefer the dotLottie runtime; avoid the full lottie-web build, and use lottie_light where the file has no expressions.
 - Per screen: one hero motion, two or three supporting transitions, unlimited fast control feedback (research report, L460).
 
 Accessibility
@@ -108,7 +108,7 @@ Accessibility
 - **When not to use:** Routine saves, edits or any repeated action. Never let the canvas block clicks; the burst is rate-limited, ends on Escape and ends by itself in under 5 s.
 - **Sketch:** Apply the manual confetti guardrails in [guards.md](guards.md); load the effect only when the earned milestone fires.
 - **Accessibility:** Always render a visible text line or an `aria-live="polite"` announcement of the milestone; the burst alone says nothing to a screen reader.
-- **Performance:** The module loads by dynamic `import()` on first trigger; the default canvas ignores pointer events and is cleared when the burst ends.
+- **Performance:** Load the module on first trigger using the project's established lazy-loading mechanism; the default canvas ignores pointer events and is cleared when the burst ends.
 - **Reduced motion:** The gate refuses to fire, and the effect itself also sets its reduced-motion option; the text line still appears.
 
 ### 5. Skeleton and loading play

@@ -117,19 +117,16 @@ Supply valid `Date` values and an app-owned theme function. The theme must never
 
 ## Motion on an opted-in site
 
-Motion is appropriate only when the website opted in and CSS cannot meet the need. Use `m` with lazy features under `<MotionConfig reducedMotion="user">`; do not load remote executable scripts at runtime. Motion must already be an approved dependency of the site:
+Motion is appropriate only when the website opted in and CSS cannot meet the need. Use `m` with the lightweight animation features under `<MotionConfig reducedMotion="user">`. Use a dependency already present in the project, or add a pinned, reviewed version through the project's normal package manager with the user's approval:
 
 ```jsx
-import { LazyMotion, MotionConfig, m } from "motion/react";
-
-const loadFeatures = () =>
-  import("motion/react").then(({ domAnimation }) => domAnimation);
+import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 
 export function App({ children, optedIn }) {
   if (optedIn !== true) return children;
   return (
     <MotionConfig reducedMotion="user">
-      <LazyMotion features={loadFeatures} strict>{children}</LazyMotion>
+      <LazyMotion features={domAnimation} strict>{children}</LazyMotion>
     </MotionConfig>
   );
 }
