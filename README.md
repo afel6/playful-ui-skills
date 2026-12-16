@@ -25,6 +25,7 @@ Author: Abdalraouf Alkabir. Licence: MIT. Repository: [afel6/playful-ui-skills](
 - Haptics are tested with a stubbed `navigator.vibrate`, plus one real call that Chromium accepts; no device vibration was verified. iOS Safari has no Vibration API.
 - Vue, Svelte and React Native are not covered. The recipes are React and plain DOM. Each framework would need a second copy of every recipe with its own CI harness, and React Native has no DOM, CSS animations or View Transitions for the guards and recipes to use.
 - The skill descriptions were not changed in 0.2.0, so a prompt about toasts or haptics reaches professional-microinteractions through its own words and the pattern catalogue, and `test_routing.py` has no toast or haptics prompt.
+- `@lottiefiles/dotlottie-react` is named in the decision tree as an alternative wrapper, but no recipe uses it, so it is neither pinned nor tested. The tested Lottie recipe uses `@lottiefiles/dotlottie-web`, because `lottieController` needs its player instance. GSAP, a full lottie-web build, react-spring and @use-gesture are deliberately not used: GSAP's licence is not open source, lottie-web's full build runs `eval`, and the other two duplicate Motion and native Pointer Events.
 - Recipes are pinned to the versions in `package.json`. A newer library release, such as @lottiefiles/dotlottie-web 0.84.0, is untested until the pin moves.
 
 
