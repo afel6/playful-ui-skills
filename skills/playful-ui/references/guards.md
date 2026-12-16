@@ -7,6 +7,10 @@
 - [createConfettiGate](#createconfettigate)
 - [lottieController](#lottiecontroller)
 - [createKonamiListener](#createkonamilistener)
+- [AutoAnimate list](#autoanimate-list)
+- [Scroll-driven reveal](#scroll-driven-reveal)
+- [Page transitions](#page-transitions)
+- [Swipe to dismiss](#swipe-to-dismiss)
 - [Verified versions](#verified-versions)
 
 `references/guards.mjs` holds the tested rules that keep play safe. It has no dependencies and no side effects of its own: the DOM, the clock and storage are passed in.
@@ -196,7 +200,132 @@ The fallback hides the canvas and shows a static image that carries its own alt 
 
 For the hook that wires it into a component, see the Konami recipe of playful-ui-skills:website-easter-eggs.
 
+## AutoAnimate list
+
+Decision tree step 3: one hook on the parent animates children that are added, removed or reordered. AutoAnimate turns itself off when the user asks for reduced motion; the browser test checks that no animation runs then.
+
+```jsx
+import { useAutoAnimate } from "@formkit/auto-animate/react";
+
+export function TaskList({ items }) {
+  const [listRef] = useAutoAnimate({ duration: 150 });
+  return (
+    <ul ref={listRef}>
+      {items.map((item) => (
+        <li key={item.id}>{item.label}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+## Scroll-driven reveal
+
+A section fades and rises a few pixels as it enters the viewport, on the CSS scroll timeline, with no scroll listener. The content is fully visible without the rule, so a browser without scroll timelines, or a user who asks for reduced motion, sees it still and complete.
+
+```css
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+```
+
+- Put `animation-timeline` after the `animation` shorthand: the shorthand resets it.
+- Never start content hidden in plain CSS and reveal it with script; the reveal only adds motion.
+
+## Page transitions
+
+Decision tree step 2. `swapView` wraps a same-document view swap; under reduced motion, or without the API, it updates the DOM directly and returns `null`.
+
+```js
+// swap-view.js
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+export function swapView(update, { doc = document, win = window } = {}) {
+  const reduced = win.matchMedia?.(REDUCED_MOTION).matches === true;
+  if (reduced || typeof doc.startViewTransition !== "function") {
+    update();
+    return null;
+  }
+  return doc.startViewTransition(update);
+}
+```
+
+For a multi-page site, opt both pages in to the cross-document transition:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+```
+
+- After the swap, move focus to the new view's main heading; the transition carries no meaning on its own.
+- Keep the default cross-fade or a short shared-element morph; never chain transitions.
+
+## Swipe to dismiss
+
+The card follows the pointer and is dismissed past 80 px. A swipe is never the only way: render a visible Dismiss button that does the same (WCAG 2.5.7). Give the card `touch-action: pan-y` so vertical scrolling still works.
+
+```js
+// swipe.js
+const DISMISS_PX = 80;
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+export function swipeToDismiss(el, { onDismiss, win = window }) {
+  let startX = null;
+  const reduced = () => win.matchMedia?.(REDUCED_MOTION).matches === true;
+  const reset = () => {
+    startX = null;
+    el.style.transform = "";
+  };
+  const down = (event) => {
+    startX = event.clientX;
+    el.setPointerCapture?.(event.pointerId);
+  };
+  const move = (event) => {
+    if (startX === null || reduced()) return;
+    el.style.transform = `translateX(${event.clientX - startX}px)`;
+  };
+  const up = (event) => {
+    if (startX === null) return;
+    const dx = event.clientX - startX;
+    reset();
+    if (Math.abs(dx) >= DISMISS_PX) onDismiss();
+  };
+  el.addEventListener("pointerdown", down);
+  el.addEventListener("pointermove", move);
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", reset);
+  return () => {
+    el.removeEventListener("pointerdown", down);
+    el.removeEventListener("pointermove", move);
+    el.removeEventListener("pointerup", up);
+    el.removeEventListener("pointercancel", reset);
+  };
+}
+```
+
+- Under reduced motion the card stays still while the pointer moves; the swipe and the button still dismiss it.
+- A cancelled pointer (a scroll took over) resets the card and never dismisses.
+
 ## Verified versions
+
+CI also runs the recipes in this file, in the recipe file of playful-ui-skills:website-easter-eggs and in the snippet file of playful-ui-skills:professional-microinteractions against pinned libraries in a headless Chromium: canvas-confetti 1.9.4, @lottiefiles/dotlottie-web 0.83.2, motion 15.0.3, @formkit/auto-animate 0.11.0 and React 19.3.1. Those checks assert the DOM and computed styles; they take no screenshots.
+
 
 The guards were checked against @lottiefiles/dotlottie-web 0.83.2 (methods `play`, `pause`, `setFrame`, `addEventListener`, `removeEventListener`; events `loop`, `load`, `loadError`) and canvas-confetti 1.9.4, whose default canvas ignores pointer events and whose `confetti.reset()` clears it.
 

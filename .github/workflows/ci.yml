@@ -64,6 +64,21 @@ jobs:
           done
           exit $failed
 
+  recipes-browser:
+    name: recipes-browser (chrome)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install the pinned recipe libraries
+        run: npm ci --no-audit --no-fund
+      - name: Recipes against the real libraries in headless Chrome
+        env:
+          PW_CHANNEL: chrome
+        run: node --test scripts/tests/recipes.browser.test.mjs
+
   plugin-validate:
     name: plugin-validate (claude ${{ matrix.claude }})
     runs-on: ubuntu-latest

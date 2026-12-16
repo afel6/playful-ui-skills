@@ -9,6 +9,8 @@
 - [Autosave status](#autosave-status)
 - [Skeleton placeholders](#skeleton-placeholders)
 - [Error cue](#error-cue)
+- [Toast notification](#toast-notification)
+- [Haptic tap](#haptic-tap)
 - [Reduced-motion block](#reduced-motion-block)
 - [Dashboards and dense tables](#dashboards-and-dense-tables)
 
@@ -259,6 +261,91 @@ export function EmailField({ error }) {
 
 - Shake for about 300 ms at most, horizontally, on the field group only.
 - Always show recovery copy that says what to fix; the text is the cue, the motion is optional.
+
+## Toast notification
+
+Confirms a finished action whose result is not on screen ("Report exported"). One toast at a time: a newer one replaces the older one. The `role="status"` region stays mounted so each message is announced; the toast leaves after 5 s and always has a Dismiss button.
+
+```jsx
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const TOAST_MS = 5000;
+
+export function useToast() {
+  const [message, setMessage] = useState("");
+  const timer = useRef(null);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const dismiss = useCallback(() => {
+    clearTimeout(timer.current);
+    setMessage("");
+  }, []);
+
+  const show = useCallback((text) => {
+    clearTimeout(timer.current); // a newer toast replaces the older one and restarts the clock
+    setMessage(text);
+    timer.current = setTimeout(() => setMessage(""), TOAST_MS);
+  }, []);
+
+  return { message, show, dismiss };
+}
+
+export function Toast({ message, onDismiss }) {
+  return (
+    <div className="toast-region" role="status" aria-live="polite">
+      {message && (
+        <div className="toast">
+          <span>{message}</span>
+          <button type="button" className="btn" onClick={onDismiss}>
+            Dismiss
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+```css
+.toast {
+  animation: toast-in 160ms ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+```
+
+- Never put an error that needs action, or the only copy of important information, in a toast: it leaves by itself. Errors stay inline (see the error cue).
+- Place the region with your layout; it holds one toast and never stacks them.
+
+## Haptic tap
+
+A 10 ms vibration that confirms a tap, behind a user setting that is off by default.
+
+```js
+const TAP_MS = 10;
+
+// Call it from a click or tap handler, and only when the user turned haptics on in settings.
+export function hapticTap({ enabled, nav = globalThis.navigator }) {
+  if (!enabled || typeof nav?.vibrate !== "function") return false;
+  return nav.vibrate(TAP_MS);
+}
+```
+
+- Platform limits: the Vibration API works in Android browsers. iOS Safari has no `navigator.vibrate`, desktop hardware cannot vibrate, and Chromium ignores a call made before the user has interacted with the page. The helper returns `false` when the API is missing.
+- Never the only feedback: pair it with a visible or announced change, because some users cannot feel it.
+- The reduced-motion query does not cover vibration; the off-by-default setting does.
 
 ## Reduced-motion block
 

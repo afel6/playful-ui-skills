@@ -105,3 +105,17 @@ Release 0.1.0 reuses nothing from the projects below: no code, text, assets or r
 - Terms: the maintainer's own research output, produced with Gemini Deep Research.
 - Use in 0.1.0: reproduced verbatim in SPEC_LOCK.md as the build specification. The pages it cites keep their own terms; their link targets were not captured.
 - Credit: shared at https://share.gemini.google/oQjtMPjZ0LZ1.
+
+## Test-only development dependencies (not distributed)
+
+`package.json` pins these for `scripts/tests/recipes.browser.test.mjs`. They are not part of the plugin and are never installed for its users.
+
+| Package | Version | Licence |
+| --- | --- | --- |
+| @formkit/auto-animate | 0.11.0 | MIT |
+| @lottiefiles/dotlottie-web | 0.83.2 | MIT |
+| canvas-confetti | 1.9.4 | ISC |
+| esbuild | 0.28.2 | MIT |
+| motion | 15.0.3 | MIT |
+| playwright-core | 1.66.0 | Apache-2.0 |
+| react, react-dom | 19.3.1 | MIT |

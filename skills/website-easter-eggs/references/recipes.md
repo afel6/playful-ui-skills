@@ -160,6 +160,15 @@ export async function applySeasonalTheme() {
 
 Motion is used only by this skill. Its own agent skill may be named for its docs; this plugin installs nothing for it. The features file `motion-features.js` holds one line: `export { domAnimation as default } from "motion/react";`
 
+`motion-features.js` holds the feature bundle that `LazyMotion` loads on demand:
+
+```js
+// motion-features.js
+import { domAnimation } from "motion/react";
+
+export default domAnimation;
+```
+
 ```jsx
 import { LazyMotion, MotionConfig, m } from "motion/react";
 import { EASTER_EGGS_ENABLED } from "./easter-eggs-flag.js";

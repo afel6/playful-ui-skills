@@ -25,7 +25,9 @@ ARROW_KEYS = ((1, r"\bCSS\b"), (2, r"(?i:view transition)"), (3, r"(?i:auto-anim
               (4, r"\bMotion\b"), (5, r"(?i:confetti)"), (6, r"(?i:lottie)"))
 PATTERNS = ("Hover and press feedback", "Magnetic buttons", "Cursor effects", "Confetti and celebrations",
             "Skeleton and loading play", "Empty-state play", "Keyboard easter eggs", "Logo-click and hover secrets",
-            "Console greetings", "Sound toggles", "Seasonal touches")
+            "Console greetings", "Sound toggles", "Seasonal touches",
+            "Scroll-driven reveals", "Toasts and notifications", "Haptics", "Page transitions",
+            "Drag and swipe gestures")
 LABELS = ("Owner", "What it is", "When to use", "When not to use", "Sketch", "Accessibility", "Performance",
           "Reduced motion")
 NEGATIONS = re.compile(r"\b(?:not|never|no|avoid|don['’]t|dont|without|except|forbidden|unless)\b", re.I)
@@ -267,10 +269,18 @@ def style_problems(body):
     return found
 
 
+# A LazyMotion feature bundle module: one import of domAnimation or domMax and its default export, nothing else.
+MOTION_FEATURES_ONLY = re.compile(
+    r"""(?:\s*//[^\n]*)*\s*import\s*\{\s*(domAnimation|domMax)\s*\}\s*from\s*["']motion/react["'];?\s*"""
+    r"""export\s+default\s+\1;?\s*""")
+
+
 def motion_problems(body, allowed):
     if not re.search(r"""from\s+["']motion/react["']|<motion\.|motion\.div""", body):
         return []
     found = [] if allowed else [(0, "Motion snippet outside skills/website-easter-eggs/")]
+    if MOTION_FEATURES_ONLY.fullmatch(body):  # no components here: the LazyMotion rules apply to its importer
+        return found
     found += needs(body, r"LazyMotion", "Motion snippet lacks LazyMotion")
     found += needs(body, r"<m\.", "Motion snippet lacks <m. elements")
     found += needs(body, r"""MotionConfig\s+reducedMotion=["']user["']""", 'Motion snippet lacks MotionConfig reducedMotion="user"')
@@ -630,6 +640,16 @@ class RuleFixtures(unittest.TestCase):
         for word in ("<motion.", "LazyMotion", "<m.", "reducedMotion"):
             self.assert_problem(problems, word)
         self.assertEqual(code_problems(MOTION_GOOD, WEE), [])
+
+    def test_motion_features_module_rule(self):
+        """A features-only module passes; anything more, or the same module outside the easter-egg skill, does not."""
+        features = '// motion-features.js\nimport { domAnimation } from "motion/react";\n\nexport default domAnimation;'
+        self.assertEqual(code_problems(fence("js", features), WEE), [])
+        self.assert_problem(code_problems(fence("js", features), PUI), "outside")
+        extra = features + '\nexport const Box = () => <motion.div animate={{ opacity: 1 }} />;'
+        self.assert_problem(code_problems(fence("jsx", extra), WEE), "LazyMotion")
+        mismatch = 'import { domAnimation } from "motion/react";\nexport default domMax;'
+        self.assert_problem(code_problems(fence("js", mismatch), WEE), "LazyMotion")
         self.assert_problem(code_problems(MOTION_GOOD, PUI), "outside skills/website-easter-eggs/")
 
     def test_confetti_snippet_rule(self):

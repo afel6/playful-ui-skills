@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 (2026-12-16)
+
+The recipes are now run against the real libraries, and the guidance covers five more motion patterns. The plan is in `docs/SPEC_LOCK-0.2.0.md`.
+
+- **Real-library tests:** `scripts/tests/recipes.browser.test.mjs` (18 cases) cuts each recipe out of the reference files and runs it in headless Chromium through playwright-core against pinned canvas-confetti 1.9.4, @lottiefiles/dotlottie-web 0.83.2, motion 15.0.3, @formkit/auto-animate 0.11.0 and React 19.3.1. It checks reduced motion, the rendered result and console errors. These are DOM and computed-style assertions, with no screenshots.
+- **New guidance (patterns 12 to 16, safe motion first):**
+  - scroll-driven reveals (CSS `animation-timeline: view()`);
+  - toasts and notifications;
+  - haptics, with the Vibration API's platform limits;
+  - page transitions (`swapView` and `@view-transition`);
+  - drag and swipe gestures (`swipeToDismiss`, with a button alternative).
+  Each has a recipe and a browser test. There is also a tested AutoAnimate list recipe.
+- **Fixed:** the Motion recipe imported `./motion-features.js` without showing it; that module is now in the recipes. The Motion snippet rule in `test_skills_content.py` now accepts a module that only re-exports `domAnimation` or `domMax`; such a module has no components for the LazyMotion rules to check.
+- **Tests:** `scripts/tests/` holds the new `recipes.browser.test.mjs` beside `test_repo.py`, `guards.test.mjs`, `test_milestone_check.py`, `test_fastapi_example.py`, `test_skills_content.py`, `test_easter_egg_opt_in.py`, `test_stack_support.py`, `test_routing.py`, `test_spec_lock.py`, `test_traceability.py` and `test_notices.py`.
+- **Repository:** a private `package.json` and `package-lock.json` hold the test-only dependencies; the plugin installs none of them. CI adds a `recipes-browser` job (Chrome on Ubuntu, after `npm ci`).
+- **Known gaps:** the README lists what is still untested or out of scope: visual regression, Firefox and Safari, React 18 in CI, device haptics, and Vue, Svelte and React Native.
+
 ## 0.1.0 (2026-12-15)
 
 First release: a Claude Code plugin of four thin skills for playful and professional UI motion in React 18 and 19 apps with a FastAPI back end. Built against the research report in `SPEC_LOCK.md`; `docs/TRACEABILITY.md` maps every requirement to a file, a test and a status, and records where the maintainer's decisions differ from the research.

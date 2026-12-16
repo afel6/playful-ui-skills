@@ -6,7 +6,7 @@ license: MIT
 
 # Playful UI
 
-Play belongs in a product only where it costs the user nothing: no time, no trust, no attention they needed for the task. This skill is the thin layer that decides where that is. It holds the zone matrix, the motion budget, the library decision tree, an 11-pattern catalogue and a tested guards module. Visual direction, motion craft and audits come from the skills it composes with.
+Play belongs in a product only where it costs the user nothing: no time, no trust, no attention they needed for the task. This skill is the thin layer that decides where that is. It holds the zone matrix, the motion budget, the library decision tree, a 16-pattern catalogue and a tested guards module. Visual direction, motion craft and audits come from the skills it composes with.
 
 Professional by default: an interface ships with plain, task-serving feedback, and play is opt-in, earned and skippable. Written for React 18 and 19 apps; server-signalled milestones come from a FastAPI backend through playful-ui-skills:fastapi-milestones.
 
@@ -85,6 +85,8 @@ Detail, sketches, accessibility and performance notes for each: references/patte
 | Skeleton and loading play, empty-state play | this skill |
 | Keyboard easter eggs, logo-click and hover secrets, console greetings, seasonal touches | playful-ui-skills:website-easter-eggs |
 | Sound toggles | this skill (user-enabled, muted by default) |
+| Scroll-driven reveals, page transitions, drag and swipe gestures | this skill |
+| Toasts and notifications, haptics | playful-ui-skills:professional-microinteractions |
 
 ## Guards
 
