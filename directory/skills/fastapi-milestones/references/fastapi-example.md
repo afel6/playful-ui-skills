@@ -1,10 +1,10 @@
 # FastAPI example: milestone hint on a completion response
 
 ## Contents
-- [The app](#the-app)
-- [How the hint behaves](#how-the-hint-behaves)
-- [Several workers or instances](#several-workers-or-instances)
-- [Client side](#client-side)
+- The app
+- How the hint behaves
+- Several workers or instances
+- Client side
 
 ## The app
 

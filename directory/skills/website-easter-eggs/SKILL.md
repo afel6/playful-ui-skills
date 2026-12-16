@@ -33,7 +33,7 @@ One boolean in site configuration, `false` by default. Every recipe checks it wi
 
 ## Konami code
 
-Implement the listener using the manual checks in playful-ui-skills:playful-ui and [references/recipes.md](references/recipes.md). It must add no listener unless opt-in is exactly `true`, ignore keys typed in input, textarea, select and contenteditable targets, ignore held modifiers, repeats and composition, match letters case-insensitively, and never call `preventDefault`. The unlocked surprise:
+Implement the listener using the manual checks in playful-ui-skills:playful-ui and the recipes reference. It must add no listener unless opt-in is exactly `true`, ignore keys typed in input, textarea, select and contenteditable targets, ignore held modifiers, repeats and composition, match letters case-insensitively, and never call `preventDefault`. The unlocked surprise:
 
 - says what happened in visible text or through `aria-live`; anything that covers content closes with Escape or a button;
 - never flashes more than three times a second, and stays still under reduced motion;
@@ -67,11 +67,11 @@ The library decision tree lives in playful-ui-skills:playful-ui; Motion is its s
 - Use `m` components inside `LazyMotion`, with the animation features loaded lazily, never the full `motion` component.
 - Wrap the tree in `<MotionConfig reducedMotion="user">`: Motion ignores the OS setting unless told to (research report L303).
 - Animate opacity and transform values (x, y, scale, rotate) only.
-- Use a dependency already present in the project, or add a pinned, reviewed version through the project's normal package manager with the user's approval. Follow its official API documentation.
+- Use a dependency already present in the project, or bring in a pinned, reviewed version through the project's established dependency process with the user's approval. Follow its official API documentation.
 
 ## Recipes
 
-Illustrative code and manual integration steps for the opt-in flag, Konami listener, logo secret, console greeting, seasonal gate and LazyMotion setup: [references/recipes.md](references/recipes.md).
+Illustrative code and manual setup steps for the opt-in flag, Konami listener, logo secret, console greeting, seasonal gate and LazyMotion setup are in the recipes reference.
 
 ## Before finishing
 

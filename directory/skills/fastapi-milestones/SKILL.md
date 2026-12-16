@@ -64,7 +64,7 @@ When present it is an object with exactly these five keys:
 5. Take identity from your auth dependency, never from a request header. The example uses a stated placeholder.
 6. Never block or slow the response for the hint, and never change `data` because of it.
 
-The illustrative endpoint, multi-worker note with its SQL and client hand-off are in [references/fastapi-example.md](references/fastapi-example.md). Adapt the example to the app's existing authentication, persistence and response conventions.
+The illustrative endpoint, multi-worker note with its SQL and client hand-off are in the FastAPI example reference. Adapt the example to the app's existing authentication, persistence and response conventions.
 
 ## Review a response manually
 
@@ -88,4 +88,4 @@ The example shows the contract and transaction boundaries; adapt types, dependen
 
 ## Reference
 
-- [references/fastapi-example.md](references/fastapi-example.md): an illustrative endpoint, how the hint behaves, the multi-worker note and the client side.
+- FastAPI example reference: an illustrative endpoint, how the hint behaves, the multi-worker note and the client side.

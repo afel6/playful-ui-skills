@@ -14,7 +14,7 @@ Written for React 18 and 19 apps styled with plain CSS, Tailwind or a component 
 
 - Hover and pressed states on buttons, icon buttons and toolbar controls.
 - A visible keyboard focus ring.
-- Confirmation after copy to clipboard, a settings toggle, a save or an autosave.
+- Confirmation after copy to clipboard, a preference toggle, a save or an autosave.
 - Skeleton placeholders while real data is on its way.
 - A brief error cue on a field group, paired with copy that says how to recover.
 
