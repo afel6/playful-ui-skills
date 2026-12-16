@@ -1,0 +1,20 @@
+{
+  "name": "playful-ui-skills-recipe-tests",
+  "private": true,
+  "description": "Test-only dependencies: runs the skill recipes against pinned libraries in a headless browser. The plugin itself installs nothing from npm.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test:recipes": "node --test scripts/tests/recipes.browser.test.mjs"
+  },
+  "devDependencies": {
+    "@formkit/auto-animate": "0.11.0",
+    "@lottiefiles/dotlottie-web": "0.83.2",
+    "canvas-confetti": "1.9.4",
+    "esbuild": "0.28.2",
+    "motion": "15.0.3",
+    "playwright-core": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

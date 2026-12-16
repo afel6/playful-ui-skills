@@ -13,8 +13,13 @@
 - [9. Console greetings](#9-console-greetings)
 - [10. Sound toggles](#10-sound-toggles)
 - [11. Seasonal touches](#11-seasonal-touches)
+- [12. Scroll-driven reveals](#12-scroll-driven-reveals)
+- [13. Toasts and notifications](#13-toasts-and-notifications)
+- [14. Haptics](#14-haptics)
+- [15. Page transitions](#15-page-transitions)
+- [16. Drag and swipe gestures](#16-drag-and-swipe-gestures)
 
-Eleven patterns, each with an owner skill. Read the budgets first: they apply to every pattern below. The tested guards that enforce several of them are documented in `references/guards.md`.
+Sixteen patterns, each with an owner skill. Read the budgets first: they apply to every pattern below. The tested guards that enforce several of them are documented in `references/guards.md`.
 
 ## Budgets and accessibility rules
 
@@ -210,3 +215,53 @@ Accessibility
 - **Accessibility:** The page works the same without it; any new text is real text.
 - **Performance:** Lazy-load assets only inside the date window.
 - **Reduced motion:** Show a still variant of the decoration.
+
+### 12. Scroll-driven reveals
+- **Owner:** playful-ui-skills:playful-ui
+- **What it is:** A section fades and rises a few pixels as it scrolls into view, driven by the CSS scroll timeline instead of a scroll listener.
+- **When to use:** Marketing pages, long-form stories and about pages, once per section, where the reveal helps the eye follow the page.
+- **When not to use:** Dashboards, forms, docs and dense tables, or anything that must be read at once; never hide content until it scrolls in.
+- **Sketch:** CSS `animation-timeline: view()` inside `@supports` and a no-preference media query; the tested recipe is in `references/guards.md`.
+- **Accessibility:** The text is complete and visible with no animation, so screen readers and keyboard users lose nothing; nothing needs an announcement.
+- **Performance:** Transform and opacity on the compositor with no script; a browser without scroll timelines skips the rule and shows the content.
+- **Reduced motion:** The rule sits inside `prefers-reduced-motion: no-preference`, so the content stays still.
+
+### 13. Toasts and notifications
+- **Owner:** playful-ui-skills:professional-microinteractions
+- **What it is:** A short, polite message that confirms a finished action whose result is not on screen, such as "Report exported", and leaves by itself.
+- **When to use:** One confirmation at a time, after an action the user started.
+- **When not to use:** Errors that need action, form validation, or the only copy of important information; those stay inline and persistent. Never stack toasts.
+- **Sketch:** The tested snippet lives in the snippet file of playful-ui-skills:professional-microinteractions (`references/snippets.md`).
+- **Accessibility:** The `role="status"` region stays mounted so each message is announced; a Dismiss button is always present and the message stays at least 5 s.
+- **Performance:** One region and a 160 ms opacity and transform entry; no layout animation.
+- **Reduced motion:** The entry animation is removed; the message still appears and is announced.
+
+### 14. Haptics
+- **Owner:** playful-ui-skills:professional-microinteractions
+- **What it is:** A 10 ms vibration that confirms a tap in a phone web app, through the Vibration API.
+- **When to use:** Only behind a user setting that is off by default, for a confirmed action.
+- **When not to use:** Never as the only feedback, never on every tap, and never where it is expected to work everywhere: iOS Safari has no `navigator.vibrate` and desktop hardware cannot vibrate.
+- **Sketch:** The tested snippet lives in the snippet file of playful-ui-skills:professional-microinteractions (`references/snippets.md`).
+- **Accessibility:** Always pair it with a visible or announced change; some users cannot feel vibration and some find it unpleasant, so the setting stays opt-in.
+- **Performance:** One short call from a user gesture; the helper returns false when the API is missing.
+- **Reduced motion:** The reduced-motion query does not cover vibration; the off-by-default setting does.
+
+### 15. Page transitions
+- **Owner:** playful-ui-skills:playful-ui
+- **What it is:** A cross-fade or a short shared-element morph when a route or view swaps, through the View Transitions API (decision tree step 2).
+- **When to use:** Navigation between related views where seeing what moved helps orientation, such as a list to its detail view.
+- **When not to use:** Form submissions, error pages, auth and payment flows, or any swap where the wait would slow the task.
+- **Sketch:** `swapView` for same-document swaps and the `@view-transition` rule for multi-page sites; the tested recipe is in `references/guards.md`.
+- **Accessibility:** Move focus to the new view's main heading after the swap, so its text tells screen readers where they are; the transition carries no meaning on its own.
+- **Performance:** Zero bundle; the browser snapshots both views and animates on the compositor. Keep it short and never chain transitions.
+- **Reduced motion:** `swapView` updates the DOM directly with no transition, and the cross-document rule sits inside a no-preference media query.
+
+### 16. Drag and swipe gestures
+- **Owner:** playful-ui-skills:playful-ui
+- **What it is:** Swipe a card sideways to dismiss it, with the card following the pointer.
+- **When to use:** Touch-first lists and notification stacks where a swipe is the expected shortcut.
+- **When not to use:** Never as the only way: a visible Dismiss button does the same job (WCAG 2.5.7). Not for destructive actions without undo, and not in dense data tables.
+- **Sketch:** `swipeToDismiss` with Pointer Events and `touch-action: pan-y`; the tested recipe is in `references/guards.md`.
+- **Accessibility:** The Dismiss button, with its visible text, is reachable by keyboard, and the 80 px threshold stops accidental swipes.
+- **Performance:** Transform only and no layout reads during the move; pointer capture keeps the gesture on the card.
+- **Reduced motion:** The card does not follow the pointer; the swipe and the button still dismiss it.

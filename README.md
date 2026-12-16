@@ -6,7 +6,7 @@ Author: Abdalraouf Alkabir. Licence: MIT. Repository: [afel6/playful-ui-skills](
 
 ## What it is
 
-- A thin layer on top of skills and libraries that already exist. It adds only what they lack: a safe and forbidden zone matrix, a per-screen motion budget, a lightest-first library decision tree, an 11-pattern catalogue, a tested guards module, a FastAPI milestone contract with a checker, opt-in website easter eggs, and professional microinteractions kept apart from play.
+- A thin layer on top of skills and libraries that already exist. It adds only what they lack: a safe and forbidden zone matrix, a per-screen motion budget, a lightest-first library decision tree, a 16-pattern catalogue, a tested guards module, a FastAPI milestone contract with a checker, opt-in website easter eggs, and professional microinteractions kept apart from play.
 - Composition by name. Visual direction, motion craft and audits come from the skills listed under [Composing with other skills](#composing-with-other-skills); these skills hand off to them by id and never repeat them.
 - Original writing. Nothing third-party is copied or bundled: no code, text, assets or rules. Each upstream is credited under [Credits](#credits) with its licence.
 
@@ -16,12 +16,17 @@ Author: Abdalraouf Alkabir. Licence: MIT. Repository: [afel6/playful-ui-skills](
 - Not a reason to add motion everywhere. Auth, payments, forms, errors, destructive actions and dense data views stay plain.
 - No GSAP, no full lottie-web build (it runs `eval`, which a strict Content Security Policy blocks) and no `npx motion-ai` install, which would run code that has not been read.
 - No video-rendering skills: video is out of scope for this plugin.
+- Not an npm package. `package.json` is private and lists test-only `devDependencies`, pinned and locked in `package-lock.json`, that CI uses to run the recipes. Installing the plugin installs none of them.
 
 ## Known gaps
 
-- The library recipes (Motion, canvas-confetti, Lottie, AutoAnimate) are copy-paste guidance. This repo pins none of these libraries and CI never runs a recipe against the real library; the tests run the guards module under Node and the Python milestone checker.
-- No browser or visual tests: reduced motion, dismissal and timing are tested as logic, not rendered in a browser.
-- Not covered yet: scroll-driven animation, toasts and notifications, haptics, and Vue, Svelte or React Native. Page transitions, layout (FLIP) animation and drag or swipe gestures get only brief mentions.
+- Browser tests run in Chromium only (Edge locally, Chrome in CI). They assert the DOM, computed styles, reduced motion and console errors. There is no screenshot or visual regression testing, and Firefox and Safari are not run.
+- React 18 and 19 are supported, but CI renders the React recipes with React 19.3.1 only.
+- Haptics are tested with a stubbed `navigator.vibrate`, plus one real call that Chromium accepts; no device vibration was verified. iOS Safari has no Vibration API.
+- Vue, Svelte and React Native are not covered. The recipes are React and plain DOM. Each framework would need a second copy of every recipe with its own CI harness, and React Native has no DOM, CSS animations or View Transitions for the guards and recipes to use.
+- The skill descriptions were not changed in 0.2.0, so a prompt about toasts or haptics reaches professional-microinteractions through its own words and the pattern catalogue, and `test_routing.py` has no toast or haptics prompt.
+- Recipes are pinned to the versions in `package.json`. A newer library release, such as @lottiefiles/dotlottie-web 0.84.0, is untested until the pin moves.
+
 
 ## Safe and forbidden zones
 
@@ -69,18 +74,18 @@ Start at step 1. Each step up adds weight, so it needs a reason the step below c
 As a Claude Code plugin, pinned to the release tag, from your shell:
 
 ```
-claude plugin marketplace add afel6/playful-ui-skills#v0.1.0
+claude plugin marketplace add afel6/playful-ui-skills#v0.2.0
 claude plugin install playful-ui-skills@playful-ui-skills
 ```
 
 Or inside a Claude Code session:
 
 ```
-/plugin marketplace add afel6/playful-ui-skills#v0.1.0
+/plugin marketplace add afel6/playful-ui-skills#v0.2.0
 /plugin install playful-ui-skills@playful-ui-skills
 ```
 
-`#v0.1.0` pins the marketplace to that tag; leave it out to follow the default branch. Start a new session, or run `/reload-plugins`, and the skills appear as `playful-ui-skills:<name>`.
+`#v0.2.0` pins the marketplace to that tag; leave it out to follow the default branch. Start a new session, or run `/reload-plugins`, and the skills appear as `playful-ui-skills:<name>`.
 
 With section-team, give the skills to the frontend section:
 
@@ -140,6 +145,8 @@ These are named, never installed by the skills.
 pip install -r scripts/tests/requirements.txt
 python -I -m unittest discover -s scripts/tests -v
 node --test scripts/tests/guards.test.mjs
+npm ci
+node --test scripts/tests/recipes.browser.test.mjs
 ```
 
 - `test_repo.py`: manifests, version, licence, skill layout, frontmatter and `skill.yaml`, the 400-character description limit, references one level deep, and the CI workflow.
@@ -149,9 +156,18 @@ node --test scripts/tests/guards.test.mjs
 - `test_easter_egg_opt_in.py`: every recipe of website-easter-eggs, the Motion recipe included, reads the `EASTER_EGGS_ENABLED` opt-in flag in its code; an import, a comment or a mention in prose does not count.
 - `test_stack_support.py`: each skill that ships React code states React 18 and 19 in its SKILL.md body, and fastapi-milestones states FastAPI 0.162.5 and Python 3.10.
 - `test_routing.py`: positive prompts that should reach each skill and negative prompts (auth, payments, forms, errors, dense data views, sites that did not opt in) that must not reach the playful skills. These tests match description words with a small word-overlap router; they run no model and are not a live trigger check, so a model reading the same descriptions may route a prompt differently.
+- `recipes.browser.test.mjs`: cuts each recipe out of the reference files and runs it in headless Chromium, through playwright-core, against the versions pinned in `package.json`: canvas-confetti 1.9.4, @lottiefiles/dotlottie-web 0.83.2, motion 15.0.3, @formkit/auto-animate 0.11.0 and React 19.3.1. Every case fails on a console error. The cases are:
+  - confetti fires, and is skipped under reduced motion;
+  - the dotLottie wasm player loads, and falls back to the still image;
+  - Motion LazyMotion;
+  - AutoAnimate, which stays off under reduced motion;
+  - Konami, copy to clipboard, toast and haptics;
+  - the scroll-driven reveal, the page transition and the swipe gesture.
+
+  It uses the system browser (`PW_CHANNEL`, which defaults to `msedge` on Windows and `chrome` elsewhere) and serves everything from 127.0.0.1.
 - `test_spec_lock.py`, `test_traceability.py` and `test_notices.py`: the verbatim research report, the traceability matrix, the presence of every credit and licence in this README, SOURCES.md and THIRD_PARTY_NOTICES.md, a SOURCES.md entry for every package a skill's code blocks import, and every test file named in this list and in the changelog.
 
-CI (`.github/workflows/ci.yml`) runs the tests on Windows, Ubuntu and macOS with Python 3.13 and on Ubuntu with Python 3.10; runs the maintainer's `how-to-build-a-skill` checker on each skill on Ubuntu and Windows; and runs `claude plugin validate . --strict`.
+CI (`.github/workflows/ci.yml`) runs the tests on Windows, Ubuntu and macOS with Python 3.13 and on Ubuntu with Python 3.10; runs the maintainer's `how-to-build-a-skill` checker on each skill on Ubuntu and Windows; runs `claude plugin validate . --strict`; and runs `recipes.browser.test.mjs` in Chrome on Ubuntu after `npm ci`.
 
 ## Contributing
 
