@@ -1,12 +1,12 @@
 ---
 name: fastapi-milestones
-description: Signals earned milestones from a FastAPI backend with an optional meta.milestone_unlocked hint in the API response when a user finishes setup. Covers the payload contract, server dedupe of milestone events per user so concurrent requests send it exactly once, and manual review of the hint before the client or frontend acts on it.
+description: Signals earned milestones from a FastAPI backend with an optional milestone_unlocked hint inside meta in the API response when a user finishes setup. Covers the payload contract, server dedupe of milestone events per user so concurrent requests send it exactly once, and manual review of the hint before the client or frontend acts on it.
 license: MIT
 ---
 
 # FastAPI milestones
 
-A FastAPI endpoint that completes something worth marking (setup finished, a first run done, a goal reached, a streak kept) adds one optional field to its normal response: `meta.milestone_unlocked`. The client decides whether and how to celebrate. This skill holds the contract for that field, the server rules that send it once and a reference example. The celebration itself lives client-side in the `playful-ui-skills:playful-ui` skill.
+A FastAPI endpoint that completes something worth marking (setup finished, a first run done, a goal reached, a streak kept) adds one optional field to its normal response: the `meta` object's `milestone_unlocked` field. The client decides whether and how to celebrate. This skill holds the contract for that field, the server rules that send it once and a reference example. The celebration itself lives client-side in the `playful-ui-skills:playful-ui` skill.
 
 ## When to use
 
@@ -19,20 +19,20 @@ A FastAPI endpoint that completes something worth marking (setup finished, a fir
 - Sign-in, sign-up, sessions and other auth flows, payments, billing, checkout and payment webhooks: no milestone hint, ever.
 - Error responses: a request that failed carries no milestone. Award only after the completion succeeded.
 - Routine saves, edits and settings changes: those are not milestones (subtle task feedback belongs to `playful-ui-skills:professional-microinteractions`).
-- A separate easter-egg endpoint such as `/api/v1/ui/easter-egg`: not used. Milestones travel only in `meta.milestone_unlocked`, and website easter eggs are client-side and opt-in (`playful-ui-skills:website-easter-eggs`).
+- A separate easter-egg endpoint such as `/api/v1/ui/easter-egg`: not used. Milestones travel only in the `meta` object's `milestone_unlocked` field, and website easter eggs are client-side and opt-in (`playful-ui-skills:website-easter-eggs`).
 - Anything that would slow the response or call another service to decide: the hint is computed from what the request already knows.
 
 ## The contract
 
-`meta.milestone_unlocked` sits on the response to the request that completed the milestone. It is `null` (or absent) when nothing new was earned. It is optional and non-breaking: `data` keeps its schema, and a client that ignores `meta` keeps working.
+The `meta` object's `milestone_unlocked` field sits on the response to the request that completed the milestone. It is `null` (or absent) when nothing new was earned. It is optional and non-breaking: `data` keeps its schema, and a client that ignores `meta` keeps working.
 
 When present it is an object with exactly these five keys:
 
 | Key | Rule |
 | --- | --- |
-| `id` | string, full match of `^[a-z0-9][a-z0-9-]{0,63}$` |
+| `id` | string of 1 to 64 lowercase ASCII letters, digits and hyphens, starting with a letter or digit (full match) |
 | `kind` | one of `first-run-complete`, `setup-complete`, `goal-reached`, `streak`, `custom` |
-| `dedupe_key` | string, full match of `^[A-Za-z0-9:_-]{1,128}$` |
+| `dedupe_key` | string of 1 to 128 ASCII letters, digits, colons, underscores and hyphens (full match) |
 | `occurred_at` | UTC time as `YYYY-MM-DDTHH:MM:SS`, optional `.` and 1 to 6 digits, then `Z`; a real calendar date and time (2026-02-30, hour 24 and second 60 fail; years 0001 to 9999) |
 | `celebrate` | JSON `true` or `false`; never `1`, `0` or `"true"` |
 
@@ -58,7 +58,7 @@ When present it is an object with exactly these five keys:
 ## Server rules
 
 1. Do the completion first; claim the milestone only after it succeeded, in the same transaction when the award is stored.
-2. Send it once per `(user_id, dedupe_key)`: check and record the pair in one atomic step. In one process, a set behind a `threading.Lock` with check and insert in one critical section is enough. With several workers or instances, put a unique constraint on `(user_id, dedupe_key)` in the store, insert and ignore a conflict, and send the hint only when a row was inserted.
+2. Send it once per `(user_id, dedupe_key)`: check and record the pair in one atomic step. In one process, a set behind a `threading` lock with check and insert in one critical section is enough. With several workers or instances, put a unique constraint on `(user_id, dedupe_key)` in the store, insert and ignore a conflict, and send the hint only when a row was inserted.
 3. Build `dedupe_key` from fixed words and typed ids, such as `goal-reached:42` or `setup-complete:v1`. A version suffix lets a redesigned milestone be earned again.
 4. Take `occurred_at` once per request, in UTC, with `strftime("%Y-%m-%dT%H:%M:%S.%fZ")`. `isoformat()` ends in `+00:00`, which the contract refuses.
 5. Take identity from your auth dependency, never from a request header. The example uses a stated placeholder.
@@ -68,7 +68,7 @@ The illustrative endpoint, multi-worker note with its SQL and client hand-off ar
 
 ## Review a response manually
 
-Parse a response as JSON and inspect only `meta.milestone_unlocked` (or inspect a bare milestone object). Confirm there are no duplicate keys or non-standard numeric values such as `NaN` or `Infinity`. If the hint is absent or `null`, no new milestone was signaled. Otherwise check that it is a plain object with exactly the five contract keys, the required types and patterns, a real UTC timestamp, no personal data, and no free text. Treat any mismatch as invalid; do not make a client-side celebration from it.
+Parse a response as JSON and inspect only the `meta` object's `milestone_unlocked` field (or inspect a bare milestone object). Confirm there are no duplicate keys or non-standard numeric values such as `NaN` or `Infinity`. If the hint is absent or `null`, no new milestone was signaled. Otherwise check that it is a plain object with exactly the five contract keys, the required types and patterns, a real UTC timestamp, no personal data, and no free text. Treat any mismatch as invalid; do not make a client-side celebration from it.
 
 ## Client hand-off
 

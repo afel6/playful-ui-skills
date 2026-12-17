@@ -34,7 +34,7 @@ Professional by default: an interface ships with plain, task-serving feedback, a
 | Visual direction for the surface | frontend-design |
 | Motion craft (easing, choreography, gestures) | emil:animate, emil:choreograph, emil:gestures |
 | A page that feels alive without play | section-team:alive-web |
-| An optional second audit | web-design-guidelines, if installed |
+| An optional second audit | web-design-guidelines, if available |
 
 This skill adds only what those lack: where play may go, how much, which library, and the guards that keep it accessible.
 
@@ -119,4 +119,4 @@ Pass every check before calling a task under this skill finished.
 3. **Flash and autoplay check**: nothing flashes more than three times a second, and no automatic motion runs past 5 s without pause, stop or hide.
 4. **Performance and bundle check**: only transform and opacity animate; celebration libraries load by dynamic import(); lottie_light only where expressions are absent; INP stays at or below 200 ms.
 5. **Keyboard and screen-reader check**: key listeners ignore input, textarea, select and contenteditable targets; a logo keeps its single-click trip home; close buttons stay reachable; every animated outcome has text or an ARIA label.
-6. **Audit and visual check**: run the impeccable /audit or web-design-guidelines if installed, then look at the rendered states at desktop and mobile widths.
+6. **Audit and visual check**: run the impeccable /audit or web-design-guidelines if available, then look at the rendered states at desktop and mobile widths.

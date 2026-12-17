@@ -6,23 +6,13 @@ These are implementation checks, not a bundled runtime. Apply them directly in t
 
 Read `prefers-reduced-motion: reduce` before starting motion, and respond if the preference changes while the page is open. CSS should have a complete still-state baseline:
 
-```css
-.celebration {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .celebration {
-    animation: arrive 180ms ease-out;
-  }
-}
-```
+*The full repository's copy of this file has the CSS for this step.*
 
 For Motion components, place them under `<MotionConfig reducedMotion="user">`. Avoid motion when reduced motion is requested; do not rely on a library default.
 
 ## Milestone validation
 
-Before any celebration, validate `meta.milestone_unlocked` as an ordinary JSON object. It must have exactly the keys `id`, `kind`, `dedupe_key`, `occurred_at` and `celebrate`.
+Before any celebration, validate the `meta` object's `milestone_unlocked` field as an ordinary JSON object. It must have exactly the keys `id`, `kind`, `dedupe_key`, `occurred_at` and `celebrate`.
 
 - `id`: lowercase ASCII letters, digits and hyphens; 1–64 characters; begins with a letter or digit.
 - `kind`: `first-run-complete`, `setup-complete`, `goal-reached`, `streak` or `custom`.
@@ -65,30 +55,13 @@ For an added, removed or reordered list, an existing lightweight list-animation 
 
 Keep all content visible without animation. A scroll reveal may add a small transform and opacity change only when the browser supports it and the user has not requested reduced motion:
 
-```css
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
-  }
-}
-```
+*The full repository's copy of this file has the CSS for this step.*
 
 Put `animation-timeline` after the `animation` shorthand. Never hide content in a default style and reveal it with script.
 
 ## Page transitions
 
-Feature-check `document.startViewTransition`; if unavailable or reduced motion is enabled, update the view immediately. Move focus to the new view's main heading after the update. Keep transitions brief and never chain them.
+Feature-check the document's `startViewTransition` method; if unavailable or reduced motion is enabled, update the view immediately. Move focus to the new view's main heading after the update. Keep transitions brief and never chain them.
 
 ## Swipe to dismiss
 
