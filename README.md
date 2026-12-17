@@ -14,9 +14,9 @@ Author: Abdalraouf Alkabir. Licence: MIT. Repository: [afel6/playful-ui-skills](
 
 - Not a runtime library and not an npm or PyPI package. The guards are one dependency-free ES module you copy into your app; the milestone checker is one standard-library Python script.
 - Not a reason to add motion everywhere. Auth, payments, forms, errors, destructive actions and dense data views stay plain.
-- No GSAP, no full lottie-web build (it runs `eval`, which a strict Content Security Policy blocks) and no `npx motion-ai` install, which would run code that has not been read.
+- No GSAP, no full lottie-web build (it runs `eval`, which a strict Content Security Policy blocks) and no `npx motion-ai` setup step, which would run code that has not been read.
 - No video-rendering skills: video is out of scope for this plugin.
-- Not an npm package. `package.json` is private and lists test-only `devDependencies`, pinned and locked in `package-lock.json`, that CI uses to run the recipes. Installing the plugin installs none of them.
+- Not an npm package. `package.json` is private and lists test-only `devDependencies`, pinned and locked in `package-lock.json`, that CI uses to run the recipes. Adding the plugin brings in none of them.
 
 ## Known gaps
 
@@ -96,7 +96,7 @@ node "<section-team plugin folder>/scripts/assign-skill.mjs" playful-ui-skills:p
 
 Then repeat that command for each skill the section should use.
 
-Requirements: the guards module needs no install and runs in any modern browser and in Node.js. The milestone checker needs Python 3.10 or later and the standard library only. The libraries in the decision tree are installed by your project when a step calls for them; this plugin bundles none of them.
+Requirements: the guards module needs no setup and runs in any modern browser and in Node.js. The milestone checker needs Python 3.10 or later and the standard library only. The libraries in the decision tree are added by your project when a step calls for them; this plugin bundles none of them.
 
 ## Usage
 
@@ -132,9 +132,9 @@ To use the guards, copy `skills/playful-ui/references/guards.mjs` into your app;
 | Visual direction for a surface | frontend-design |
 | A page that feels alive without play | `section-team:alive-web` |
 | Exits, springs and timelines on an opted-in website | Motion through `LazyMotion` and `m`, under `<MotionConfig reducedMotion="user">`, reached only through website-easter-eggs |
-| An optional second audit | web-design-guidelines, if you have it installed |
+| An optional second audit | web-design-guidelines, if you already have it |
 
-These are named, never installed by the skills.
+These are named, never added by the skills.
 
 ## SPEC_LOCK.md
 

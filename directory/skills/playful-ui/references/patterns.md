@@ -27,7 +27,7 @@ Performance
 - Animate transform and opacity only. Never animate width, height, top, left or margin, and never write `transition: all` (research report, L455).
 - At 60 fps a frame lasts about 16.7 ms, so every effect must finish its per-frame work inside that (research report, L456).
 - Keep Interaction to Next Paint (INP) at or below 200 ms (research report, L457).
-- Defer heavy celebration modules (canvas-confetti, @lottiefiles/dotlottie-web) until the moment is triggered, using the project's established lazy-loading mechanism (research report, L459). Prefer the dotLottie runtime; avoid the full lottie-web build, and use lottie_light where the file has no expressions.
+- Defer heavy celebration modules (canvas-confetti, the dotLottie web player) until the moment is triggered, using the project's established lazy-loading mechanism (research report, L459). Prefer the dotLottie runtime; avoid the full lottie-web build, and use lottie_light where the file has no expressions.
 - Per screen: one hero motion, two or three supporting transitions, unlimited fast control feedback (research report, L460).
 
 Accessibility
@@ -56,25 +56,7 @@ Accessibility
 - **When to use:** One isolated hero call to action, or a marketing page with generous white space around it.
 - **When not to use:** Dense toolbars and forms, where a moving hit target hurts pointer precision.
 - **Sketch:**
-  ```js
-  const PULL = 0.25;
-  export function attachMagnet(button, win) {
-    if (win.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-    const move = (e) => {
-      const r = button.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      button.style.transform = `translate(${dx * PULL}px, ${dy * PULL}px)`;
-    };
-    const rest = () => { button.style.transform = ""; };
-    button.addEventListener("pointermove", move);
-    button.addEventListener("pointerleave", rest);
-    return () => {
-      button.removeEventListener("pointermove", move);
-      button.removeEventListener("pointerleave", rest);
-    };
-  }
-  ```
+  *The full repository's copy of this file has the JavaScript for this step.*
 - **Accessibility:** Keyboard focus never moves the button; its visible text label and focus ring stay identical with or without the pull.
 - **Performance:** Writes transform only, from a pointer event, with no layout reads beyond one rect.
 - **Reduced motion:** The effect is not attached at all, so the button stays still.
@@ -85,18 +67,7 @@ Accessibility
 - **When to use:** Exploratory media, inspection widgets and creative sites where the pointer is part of the experience.
 - **When not to use:** Productivity apps and dashboards. Never hide the native pointer there; a decoration that replaces it costs precision.
 - **Sketch:**
-  ```css
-  .cursor-ring {
-    position: fixed;
-    inset: 0 auto auto 0;
-    pointer-events: none;
-    transform: translate(var(--x, 0), var(--y, 0));
-    transition: opacity 120ms ease-out;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .cursor-ring { display: none; }
-  }
-  ```
+  *The full repository's copy of this file has the CSS for this step.*
 - **Accessibility:** The native pointer stays visible; the ring is decoration (`aria-hidden="true"`) and carries no information that needs text.
 - **Performance:** Update the two custom properties inside `requestAnimationFrame`, and render nothing on touch devices.
 - **Reduced motion:** The ring is removed and the ordinary pointer remains.
@@ -117,15 +88,7 @@ Accessibility
 - **When to use:** Real asynchronous waits where visible progress lowers the urge to leave.
 - **When not to use:** Never add an artificial delay of more than 2 s to a screen that is ready, and never loop an animation past 5 s without a pause.
 - **Sketch:**
-  ```css
-  .skeleton {
-    background: var(--skeleton-fill, #e6e6e6);
-    animation: skeleton-pulse 1.2s ease-in-out 4;
-  }
-  @keyframes skeleton-pulse {
-    50% { opacity: 0.55; }
-  }
-  ```
+  *The full repository's copy of this file has the CSS for this step.*
 - **Accessibility:** Give the container `aria-busy="true"` and a visually hidden "Loading" text; switch both off when content arrives.
 - **Performance:** Opacity pulse only; blocks reserve the final size so nothing shifts when data lands.
 - **Reduced motion:** Remove the animation and show flat blocks.
@@ -136,21 +99,7 @@ Accessibility
 - **When to use:** Always paired with an explanation of why the panel is empty and the action that fills it.
 - **When not to use:** When the reason is unclear. Say which case applies: no data yet, filters matched nothing, or the load failed; each needs different words and a different action.
 - **Sketch:**
-  ```jsx
-  function EmptyPanel({ reason, onAction }) {
-    const copy = {
-      "no-data": ["No reports yet", "Create report"],
-      "no-match": ["No results match these filters", "Clear filters"],
-      failed: ["The list did not load", "Try again"],
-    }[reason];
-    return (
-      <section role="status">
-        <p>{copy[0]}</p>
-        <button type="button" onClick={onAction}>{copy[1]}</button>
-      </section>
-    );
-  }
-  ```
+  *The full repository's copy of this file has the JavaScript for this step.*
 - **Accessibility:** The explanation and the action are real text and a real button; the illustration is decorative with empty alt text.
 - **Performance:** A static image or one light loop; no timers.
 - **Reduced motion:** Show the still frame of any animation.
@@ -191,17 +140,7 @@ Accessibility
 - **When to use:** Focused flows where the person turned sound on.
 - **When not to use:** Never on by default, never autoplaying in shared spaces, and never stacking when a control is clicked quickly.
 - **Sketch:**
-  ```js
-  let muted = true; // muted by default
-  export const setMuted = (value) => { muted = value; };
-  export function chime(audio) {
-    if (muted) return;
-    audio.currentTime = 0; // restart so rapid clicks do not overlap
-    audio.play().catch((error) => {
-      if (error.name !== "NotAllowedError") reportError(error); // blocked autoplay stays silent
-    });
-  }
-  ```
+  *The full repository's copy of this file has the JavaScript for this step.*
 - **Accessibility:** Provide an explicit mute toggle with a text label; the same outcome also appears as visible text or an `aria-live` message.
 - **Performance:** Preload one short file on opt-in only.
 - **Reduced motion:** Sound is not motion, so keep the mute default; pair it with visible text.
@@ -240,7 +179,7 @@ Accessibility
 - **Owner:** playful-ui-skills:professional-microinteractions
 - **What it is:** A 10 ms vibration that confirms a tap in a phone web app, through the Vibration API.
 - **When to use:** Only behind a user setting that is off by default, for a confirmed action.
-- **When not to use:** Never as the only feedback, never on every tap, and never where it is expected to work everywhere: iOS Safari has no `navigator.vibrate` and desktop hardware cannot vibrate.
+- **When not to use:** Never as the only feedback, never on every tap, and never where it is expected to work everywhere: iOS Safari has no the navigator's `vibrate` method and desktop hardware cannot vibrate.
 - **Sketch:** An example lives in the snippets reference for playful-ui-skills:professional-microinteractions.
 - **Accessibility:** Always pair it with a visible or announced change; some users cannot feel vibration and some find it unpleasant, so the setting stays opt-in.
 - **Performance:** One short call from a user gesture; the helper returns false when the API is missing.

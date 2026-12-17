@@ -48,7 +48,7 @@ Implement the listener using the manual checks in playful-ui-skills:playful-ui a
 
 ## Console greeting
 
-- One `console.info` call at start-up, behind the opt-in flag and printed once per page.
+- One console `info` call at start-up, behind the opt-in flag and printed once per page.
 - Never in error logs: not from an error handler, a logging wrapper or monitoring instrumentation, so production error logs stay clean.
 - Never stack details, internal hostnames, build numbers, keys or anything about the visitor.
 - Zero interface footprint: nothing on the page changes.
